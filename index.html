@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PARADOXMAZE — Studio Audit & Blueprint v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================
+   PARADOXMAZE BLUEPRINT — MASTER STYLES
+   Theme: Terminal War Room / Classified Intel
+   ========================================= */
+:root {
+  --void: #05060a;
+  --void2: #0a0c14;
+  --panel: #0d1018;
+  --panel2: #111520;
+  --border: rgba(255,255,255,0.06);
+  --border-accent: rgba(99,102,241,0.35);
+  --red: #ef4444;
+  --red-dim: #7f1d1d;
+  --amber: #f59e0b;
+  --green: #22c55e;
+  --cyan: #06b6d4;
+  --indigo: #6366f1;
+  --pink: #ec4899;
+  --purple: #a855f7;
+  --text: #e2e8f0;
+  --text-muted: #475569;
+  --text-dim: #1e293b;
+  --score-bad: #ef4444;
+  --score-mid: #f59e0b;
+  --score-ok: #22c55e;
+
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--void);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* Scanlines */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ===== TYPOGRAPHY ===== */
+h1 { font-family: var(--font-display); font-size: clamp(3rem, 8vw, 6rem); letter-spacing: 4px; line-height: 0.95; }
+h2 { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 3rem); letter-spacing: 3px; }
+h3 { font-family: var(--font-mono); font-size: 0.85rem; letter-spacing: 3px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+h4 { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; }
+p { margin-bottom: 12px; color: #94a3b8; }
+strong { color: var(--text); font-weight: 600; }
+code { font-family: var(--font-mono); font-size: 0.75rem; background: rgba(99,102,241,0.1); border: 1px solid var(--border-accent); padding: 2px 7px; border-radius: 3px; color: var(--indigo); }
+
+/* ===== LAYOUT ===== */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+
+/* ===== NAV ===== */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(5,6,10,0.96);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  padding: 12px 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px;
+}
+.nav-brand {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 3px;
+  color: var(--indigo);
+  white-space: nowrap;
+}
+.nav-links {
+  display: flex; gap: 4px; overflow-x: auto; flex-wrap: nowrap;
+  scrollbar-width: none;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-link {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 3px;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.nav-link:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+.nav-link.active { color: var(--indigo); background: rgba(99,102,241,0.1); }
+
+/* ===== HERO ===== */
+.hero {
+  padding: 80px 28px 60px;
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100px; right: -100px; height: 100%;
+  background: radial-gradient(ellipse at 30% 50%, rgba(99,102,241,0.07) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 50%, rgba(239,68,68,0.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--red);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.hero-label::before { content: ''; display: block; width: 24px; height: 1px; background: var(--red); }
+.hero h1 { margin-bottom: 20px; }
+.hero h1 span { color: var(--indigo); }
+.hero-desc {
+  font-size: 1.1rem;
+  color: #64748b;
+  max-width: 620px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+.hero-meta {
+  display: flex; gap: 24px; flex-wrap: wrap;
+}
+.hero-meta-item {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+}
+.hero-meta-item span { color: var(--amber); }
+
+/* ===== SECTIONS ===== */
+.section {
+  padding: 64px 28px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.section-header {
+  display: flex; align-items: flex-start; gap: 20px;
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 24px;
+}
+.section-num {
+  font-family: var(--font-display);
+  font-size: 5rem;
+  line-height: 1;
+  color: var(--text-dim);
+  min-width: 80px;
+  user-select: none;
+}
+.section-title-wrap { flex: 1; }
+.section-phase {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--red);
+  letter-spacing: 3px;
+  margin-bottom: 6px;
+}
+
+/* ===== DIVIDER ===== */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-accent), transparent);
+  margin: 48px 0;
+}
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 22px;
+}
+.card-red    { border-color: rgba(239,68,68,0.2); background: rgba(127,29,29,0.1); }
+.card-amber  { border-color: rgba(245,158,11,0.2); background: rgba(120,53,15,0.08); }
+.card-green  { border-color: rgba(34,197,94,0.2); background: rgba(20,83,45,0.08); }
+.card-indigo { border-color: rgba(99,102,241,0.25); background: rgba(30,27,75,0.2); }
+.card-cyan   { border-color: rgba(6,182,212,0.2); background: rgba(8,51,68,0.12); }
+
+/* ===== SCORE GRID ===== */
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.score-item {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.score-item::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.score-item.s-red::before    { background: var(--score-bad); }
+.score-item.s-amber::before  { background: var(--score-mid); }
+.score-item.s-green::before  { background: var(--score-ok); }
+.score-item.s-indigo::before { background: var(--indigo); }
+.score-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.score-value {
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.score-value.s-red   { color: var(--score-bad); }
+.score-value.s-amber { color: var(--score-mid); }
+.score-value.s-green { color: var(--score-ok); }
+.score-value.s-indigo { color: var(--indigo); }
+.score-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ===== WEAKNESS LIST ===== */
+.weakness-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.weakness-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--panel2);
+  border-left: 3px solid transparent;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #94a3b8;
+}
+.wi-p0 { border-left-color: var(--red); }
+.wi-p1 { border-left-color: var(--amber); }
+.wi-p2 { border-left-color: var(--indigo); }
+.wi-p3 { border-left-color: #334155; }
+.wi-badge {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 1px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  white-space: nowrap;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.badge-p0 { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+.badge-p1 { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+.badge-p2 { background: rgba(99,102,241,0.15); color: var(--indigo); border: 1px solid rgba(99,102,241,0.3); }
+.badge-p3 { background: rgba(71,85,105,0.2); color: #64748b; border: 1px solid #1e293b; }
+
+/* ===== TABLE ===== */
+.table-wrap { overflow-x: auto; margin-top: 16px; border: 1px solid var(--border); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+th {
+  background: var(--panel2);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  color: #94a3b8;
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.015); }
+.cell-red   { color: var(--red); }
+.cell-green { color: var(--green); }
+.cell-amber { color: var(--amber); }
+.cell-cyan  { color: var(--cyan); }
+.cell-dim   { color: var(--text-muted); }
+
+/* ===== ALERT BOX ===== */
+.alert {
+  padding: 16px 20px;
+  border-radius: 6px;
+  margin: 16px 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.alert-red    { background: rgba(127,29,29,0.15); border: 1px solid rgba(239,68,68,0.25); color: #fca5a5; }
+.alert-amber  { background: rgba(120,53,15,0.12); border: 1px solid rgba(245,158,11,0.25); color: #fcd34d; }
+.alert-green  { background: rgba(20,83,45,0.12); border: 1px solid rgba(34,197,94,0.25); color: #86efac; }
+.alert-indigo { background: rgba(30,27,75,0.2); border: 1px solid rgba(99,102,241,0.3); color: #a5b4fc; }
+.alert-cyan   { background: rgba(8,51,68,0.15); border: 1px solid rgba(6,182,212,0.25); color: #67e8f9; }
+.alert-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  opacity: 0.7;
+}
+
+/* ===== GRID LAYOUTS ===== */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media(max-width:900px) { .grid-3,.grid-4 { grid-template-columns: 1fr 1fr; } }
+@media(max-width:600px) { .grid-2,.grid-3,.grid-4 { grid-template-columns: 1fr; } }
+
+/* ===== TIMELINE ===== */
+.timeline { position: relative; padding-left: 32px; }
+.timeline::before {
+  content: '';
+  position: absolute; left: 8px; top: 0; bottom: 0;
+  width: 1px; background: var(--border);
+}
+.tl-item { position: relative; margin-bottom: 32px; }
+.tl-item::before {
+  content: '';
+  position: absolute; left: -28px; top: 6px;
+  width: 8px; height: 8px;
+  border-radius: 50%; background: var(--indigo);
+  box-shadow: 0 0 8px var(--indigo);
+}
+.tl-phase {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--indigo);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.tl-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.tl-body { color: #64748b; font-size: 0.85rem; }
+
+/* ===== CALLOUT ===== */
+.callout {
+  border-left: 3px solid var(--indigo);
+  padding: 14px 18px;
+  background: rgba(99,102,241,0.05);
+  margin: 16px 0;
+  font-size: 0.88rem;
+  color: #94a3b8;
+  line-height: 1.7;
+}
+.callout strong { color: var(--indigo); }
+.callout-red   { border-color: var(--red); background: rgba(239,68,68,0.04); }
+.callout-red strong { color: var(--red); }
+.callout-amber { border-color: var(--amber); background: rgba(245,158,11,0.04); }
+.callout-amber strong { color: var(--amber); }
+.callout-green { border-color: var(--green); background: rgba(34,197,94,0.04); }
+.callout-green strong { color: var(--green); }
+
+/* ===== STAT ROW ===== */
+.stat-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px dashed rgba(255,255,255,0.04);
+  font-size: 0.85rem;
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-key { color: var(--text-muted); font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 1px; }
+.stat-val { color: var(--text); font-weight: 500; }
+
+/* ===== PILLAR ===== */
+.pillar {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+}
+.pillar-icon { font-size: 1.8rem; margin-bottom: 10px; }
+.pillar-name { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+.pillar-body { font-size: 0.82rem; color: #64748b; line-height: 1.6; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-row { margin-bottom: 14px; }
+.progress-label {
+  display: flex; justify-content: space-between;
+  font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted);
+  margin-bottom: 5px;
+}
+.progress-track {
+  height: 6px; background: rgba(255,255,255,0.04); border-radius: 3px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+/* ===== INVESTOR CRITIC ===== */
+.critic-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  font-size: 0.83rem;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+.critic-num {
+  font-family: var(--font-mono); font-size: 0.6rem;
+  color: var(--red); min-width: 32px;
+  opacity: 0.6;
+}
+
+/* ===== TOC ===== */
+.toc {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  margin: 32px 0;
+}
+.toc-title {
+  font-family: var(--font-mono); font-size: 0.65rem;
+  color: var(--text-muted); letter-spacing: 3px;
+  text-transform: uppercase; margin-bottom: 16px;
+}
+.toc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
+.toc-link {
+  font-family: var(--font-mono); font-size: 0.68rem;
+  color: #475569; text-decoration: none;
+  padding: 6px 10px; border-radius: 4px;
+  display: flex; align-items: center; gap: 6px;
+  transition: all 0.15s;
+  border: 1px solid transparent;
+}
+.toc-link:hover { color: var(--indigo); border-color: var(--border-accent); background: rgba(99,102,241,0.05); }
+.toc-link-num { color: var(--text-dim); font-size: 0.6rem; }
+
+/* ===== ARCH DIAGRAM ===== */
+.arch-layer {
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 14px 18px; margin-bottom: 8px;
+}
+.arch-layer-name {
+  font-family: var(--font-mono); font-size: 0.6rem; color: var(--text-muted);
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px;
+}
+.arch-nodes { display: flex; gap: 8px; flex-wrap: wrap; }
+.arch-node {
+  font-family: var(--font-mono); font-size: 0.65rem;
+  padding: 4px 12px; border-radius: 20px; border: 1px solid;
+  white-space: nowrap;
+}
+.an-frontend { color: var(--cyan); border-color: rgba(6,182,212,0.35); background: rgba(6,182,212,0.07); }
+.an-backend  { color: var(--indigo); border-color: rgba(99,102,241,0.35); background: rgba(99,102,241,0.07); }
+.an-data     { color: var(--amber); border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.07); }
+.an-infra    { color: var(--green); border-color: rgba(34,197,94,0.35); background: rgba(34,197,94,0.07); }
+.an-security { color: var(--red); border-color: rgba(239,68,68,0.35); background: rgba(239,68,68,0.07); }
+.an-cdn      { color: var(--purple); border-color: rgba(168,85,247,0.35); background: rgba(168,85,247,0.07); }
+
+/* ===== FOOTER ===== */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 32px 28px;
+  max-width: 1200px; margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+}
+.footer-brand { font-family: var(--font-display); font-size: 1rem; color: var(--text-muted); letter-spacing: 3px; }
+.footer-meta { font-family: var(--font-mono); font-size: 0.6rem; color: var(--text-dim); letter-spacing: 2px; }
+
+/* ===== UTILITY ===== */
+.text-red    { color: var(--red)!important; }
+.text-amber  { color: var(--amber)!important; }
+.text-green  { color: var(--green)!important; }
+.text-cyan   { color: var(--cyan)!important; }
+.text-indigo { color: var(--indigo)!important; }
+.text-purple { color: var(--purple)!important; }
+.text-muted  { color: var(--text-muted)!important; }
+.mb-0 { margin-bottom: 0!important; }
+.mb-8 { margin-bottom: 8px!important; }
+.mb-16 { margin-bottom: 16px!important; }
+.mb-24 { margin-bottom: 24px!important; }
+.mt-16 { margin-top: 16px!important; }
+.mt-24 { margin-top: 24px!important; }
+ul.body-list { padding-left: 16px; color: #64748b; font-size: 0.85rem; line-height: 1.8; }
+ul.body-list li { margin-bottom: 4px; }
+ul.body-list li::marker { color: var(--indigo); }
+
+/* ===== PHASE LABEL ===== */
+.phase-tag {
+  display: inline-block;
+  font-family: var(--font-mono); font-size: 0.55rem;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 2px;
+  margin-bottom: 12px;
+}
+.pt-exec   { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+.pt-phase  { background: rgba(99,102,241,0.12); color: var(--indigo); border: 1px solid rgba(99,102,241,0.25); }
+.pt-invest { background: rgba(245,158,11,0.12); color: var(--amber); border: 1px solid rgba(245,158,11,0.25); }
+.pt-tech   { background: rgba(6,182,212,0.12); color: var(--cyan); border: 1px solid rgba(6,182,212,0.25); }
+
+/* ===== SCROLL TRACK ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--void); }
+::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.3); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">PARADOXMAZE // BLUEPRINT</div>
+  <div class="nav-links">
+    <a href="#exec" class="nav-link">Executive</a>
+    <a href="#audit" class="nav-link">Audit</a>
+    <a href="#weakness" class="nav-link">Kelemahan</a>
+    <a href="#competitor" class="nav-link">Kompetitor</a>
+    <a href="#vision" class="nav-link">Vision</a>
+    <a href="#gameplay" class="nav-link">Gameplay</a>
+    <a href="#retention" class="nav-link">Retensi</a>
+    <a href="#progression" class="nav-link">Progres</a>
+    <a href="#social" class="nav-link">Social</a>
+    <a href="#ugc" class="nav-link">UGC</a>
+    <a href="#ux" class="nav-link">UX</a>
+    <a href="#mobile" class="nav-link">Mobile</a>
+    <a href="#visual" class="nav-link">Visual</a>
+    <a href="#monetize" class="nav-link">Monetisasi</a>
+    <a href="#seo" class="nav-link">SEO</a>
+    <a href="#growth" class="nav-link">Growth</a>
+    <a href="#analytics" class="nav-link">Analytics</a>
+    <a href="#tech" class="nav-link">Teknologi</a>
+    <a href="#performance" class="nav-link">Performa</a>
+    <a href="#roadmap" class="nav-link">Roadmap</a>
+    <a href="#investor" class="nav-link">Investor</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-label">Classified Studio Audit — Confidential</div>
+  <h1>PARADOX<span>MAZE</span><br>BLUEPRINT</h1>
+  <p class="hero-desc">Audit menyeluruh, kritik brutal, dan blueprint pengembangan penuh dari tim studio game world-class. Tidak ada basa-basi. Tidak ada pujian yang tidak layak.</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item">VERSI <span>1.0</span></div>
+    <div class="hero-meta-item">TANGGAL <span>2025</span></div>
+    <div class="hero-meta-item">OLEH <span>STUDIO TEAM</span></div>
+    <div class="hero-meta-item">STATUS <span>CRITICAL REVIEW</span></div>
+  </div>
+</header>
+
+<!-- TOC -->
+<div class="container">
+  <div class="toc">
+    <div class="toc-title">Daftar Isi</div>
+    <div class="toc-grid">
+      <a href="#exec"       class="toc-link"><span class="toc-link-num">00</span> Executive Summary</a>
+      <a href="#audit"      class="toc-link"><span class="toc-link-num">01</span> Audit Total</a>
+      <a href="#weakness"   class="toc-link"><span class="toc-link-num">02</span> Identifikasi Kelemahan</a>
+      <a href="#competitor" class="toc-link"><span class="toc-link-num">03</span> Analisis Kompetitor</a>
+      <a href="#vision"     class="toc-link"><span class="toc-link-num">04</span> Product Vision</a>
+      <a href="#gameplay"   class="toc-link"><span class="toc-link-num">05</span> Core Gameplay Loop</a>
+      <a href="#retention"  class="toc-link"><span class="toc-link-num">06</span> Retention System</a>
+      <a href="#progression"class="toc-link"><span class="toc-link-num">07</span> Progression System</a>
+      <a href="#social"     class="toc-link"><span class="toc-link-num">08</span> Social System</a>
+      <a href="#ugc"        class="toc-link"><span class="toc-link-num">09</span> User Generated Content</a>
+      <a href="#ux"         class="toc-link"><span class="toc-link-num">10</span> UI/UX Redesign</a>
+      <a href="#mobile"     class="toc-link"><span class="toc-link-num">11</span> Mobile First</a>
+      <a href="#visual"     class="toc-link"><span class="toc-link-num">12</span> Visual Direction</a>
+      <a href="#monetize"   class="toc-link"><span class="toc-link-num">13</span> Monetisasi</a>
+      <a href="#seo"        class="toc-link"><span class="toc-link-num">14</span> SEO Strategy</a>
+      <a href="#growth"     class="toc-link"><span class="toc-link-num">15</span> Growth Marketing</a>
+      <a href="#analytics"  class="toc-link"><span class="toc-link-num">16</span> Data Analytics</a>
+      <a href="#tech"       class="toc-link"><span class="toc-link-num">17</span> Arsitektur Teknis</a>
+      <a href="#performance"class="toc-link"><span class="toc-link-num">18</span> Performance</a>
+      <a href="#roadmap"    class="toc-link"><span class="toc-link-num">19</span> Roadmap 12 Bulan</a>
+      <a href="#investor"   class="toc-link"><span class="toc-link-num">20</span> Investor Mode</a>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     00 — EXECUTIVE SUMMARY
+     ====================================================== -->
+<section class="section" id="exec">
+  <div class="section-header">
+    <div class="section-num">00</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 0 — EXECUTIVE SUMMARY</div>
+      <h2>Verdict Awal</h2>
+    </div>
+  </div>
+
+  <div class="alert alert-red">
+    <div class="alert-label">⚠ CRITICAL VERDICT</div>
+    ParadoxMaze v5.0 adalah sebuah proyek yang <strong>ambisius secara teknis tapi miskin secara produk</strong>. Kamu membangun fondasi yang salah: memprioritaskan fitur kosmetik (30 skins, 6 rarity tier), sistem enkripsi save, dan efek visual canggih — sementara <strong>core gameplay masih terasa seperti demo tech dari tahun 2010</strong>. Tidak ada satu pun mekanik yang benar-benar orisinal, engaging, atau shareworthy. Proyek ini belum siap menghadapi pasar.
+  </div>
+
+  <div class="grid-2 mt-24">
+    <div class="card card-red">
+      <h4 class="text-red mb-8">Yang Sudah Benar</h4>
+      <ul class="body-list">
+        <li>Struktur kode JS cukup terorganisir (20 section komentar)</li>
+        <li>Sistem save terenkripsi dengan checksum anti-tamper</li>
+        <li>Dual-language support (EN/ID)</li>
+        <li>Particle pool system dengan kapasitas 2500</li>
+        <li>Procedural maze generation dengan seed</li>
+        <li>Mobile touch controls (joystick + dpad)</li>
+        <li>A* pathfinding untuk monster AI</li>
+        <li>Sistem achievements dan daily quest</li>
+        <li>Web Audio API untuk sound engine</li>
+      </ul>
+    </div>
+    <div class="card card-red">
+      <h4 class="text-red mb-8">Yang Kritis Salah</h4>
+      <ul class="body-list">
+        <li>Gameplay loop tidak adiktif — satu mekanik (jalan+hindari) terlalu dangkal</li>
+        <li>Tidak ada backend — leaderboard hanya localStorage</li>
+        <li>Visual 12x15 pixel sprite tidak dapat bersaing di 2025</li>
+        <li>Tidak ada loop sosial — zero viral mechanic</li>
+        <li>Monetisasi hanya di atas kertas — tidak ada payment integration</li>
+        <li>SEO = nol — game canvas tidak terindeks Google</li>
+        <li>Tidak ada user authentication — progress hilang jika clear browser</li>
+        <li>60fps tidak terjamin pada mobile low-end</li>
+        <li>Tidak ada onboarding yang sesungguhnya</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout mt-24">
+    <strong>Bottom Line:</strong> Jika ParadoxMaze dilaunching hari ini dengan kondisi ini, ekspektasi realistis adalah 50–300 pengguna organik, bounce rate >85%, D1 retention <15%, dan tidak ada pertumbuhan organik sama sekali. Ini bukan untuk melemahkan semangat — ini adalah kenyataan pasar yang harus diterima agar arah perbaikan menjadi tepat.
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     01 — AUDIT TOTAL
+     ====================================================== -->
+<section class="section" id="audit">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 1 — AUDIT TOTAL</div>
+      <h2>12 Dimensi Evaluasi</h2>
+    </div>
+  </div>
+
+  <div class="score-grid">
+    <!-- 1 -->
+    <div class="score-item s-amber">
+      <div class="score-label">01 — Nilai Produk</div>
+      <div class="score-value s-amber">4.5</div>
+      <div class="score-desc">Ada visi produk (horror maze roguelite) namun eksekusinya setengah-setengah. Tidak ada problem statement yang jelas. "Game maze dengan sanity drain" adalah konsep yang sudah ada ribuan kali. Tidak ada hook produk yang membuat orang berkata "saya harus coba ini."</div>
+    </div>
+    <!-- 2 -->
+    <div class="score-item s-red">
+      <div class="score-label">02 — Nilai Gameplay</div>
+      <div class="score-value s-red">3.5</div>
+      <div class="score-desc">Core loop: jalan, hindari musuh, capai exit. Ini adalah gameplay 2008. Mekanik unik (Glitch Dash, Clone, Sanity, Boxes) ditambahkan tapi tidak terintegrasi satu sama lain menjadi sistem yang kohesif. Tidak ada momen "aha!" yang memorable.</div>
+    </div>
+    <!-- 3 -->
+    <div class="score-item s-red">
+      <div class="score-label">03 — Nilai UI</div>
+      <div class="score-value s-red">4.0</div>
+      <div class="score-desc">UI Lobby cukup stylish (neon cyberpunk) tapi inkonsisten. Campuran antara font Orbitron, Syne, Plus Jakarta Sans terasa tidak unified. CRT scanline effect menarik tapi tidak cukup untuk tahun 2025. Banyak elemen terasa copy-paste dari Cyberpunk/Neon UI template.</div>
+    </div>
+    <!-- 4 -->
+    <div class="score-item s-red">
+      <div class="score-label">04 — Nilai UX</div>
+      <div class="score-value s-red">3.0</div>
+      <div class="score-desc">UX sangat lemah. Tidak ada onboarding yang sesungguhnya (tutorial hanya teks, tidak interaktif). Tidak ada affordance visual yang jelas. Menu terlalu banyak opsi tanpa hierarki yang jelas. Pemain baru akan bingung dengan istilah "MANIFESTATION", "NEXUS REWARD", "REGISTRIES".</div>
+    </div>
+    <!-- 5 -->
+    <div class="score-item s-amber">
+      <div class="score-label">05 — Nilai Branding</div>
+      <div class="score-value s-amber">5.0</div>
+      <div class="score-desc">Ada identitas visual yang cukup konsisten (purple neon, void background, Orbitron font). Nama "ParadoxMaze" cukup memorable. Lore database menunjukkan upaya world-building. Tapi brand masih terlalu generik — tidak ada karakter yang ikonik, tidak ada mascot, tidak ada tagline yang viral-worthy.</div>
+    </div>
+    <!-- 6 -->
+    <div class="score-item s-red">
+      <div class="score-label">06 — Nilai Retensi</div>
+      <div class="score-value s-red">3.5</div>
+      <div class="score-desc">Daily reward ada tapi tidak compelling (hanya +500 coins untuk hari 1). Achievement system ada tapi reward tidak terasa bermakna. Tidak ada progression yang membuat pemain berasa "berkembang". Prediksi D1: 20%, D7: 8%, D30: 2% — jauh di bawah benchmark game web modern.</div>
+    </div>
+    <!-- 7 -->
+    <div class="score-item s-red">
+      <div class="score-label">07 — Nilai Viralitas</div>
+      <div class="score-value s-red">1.5</div>
+      <div class="score-desc">Hampir nol. Tidak ada mekanik yang mendorong sharing organik. Share score hanya text copy — tidak ada screenshot yang menarik, tidak ada clip-worthy moment, tidak ada tantangan teman. "Share Score" di game maze solo bukanlah viral mechanic.</div>
+    </div>
+    <!-- 8 -->
+    <div class="score-item s-red">
+      <div class="score-label">08 — Nilai Monetisasi</div>
+      <div class="score-value s-red">2.0</div>
+      <div class="score-desc">Skin shop ada tapi tidak terintegrasi dengan payment gateway apapun. Saat ini coins hanya dari gameplay — tidak ada opsi beli coins. Tidak ada Battle Pass. Tidak ada Limited Event. Tidak ada pressure buying. Secara praktis, monetisasi = 0%.</div>
+    </div>
+    <!-- 9 -->
+    <div class="score-item s-red">
+      <div class="score-label">09 — Nilai SEO</div>
+      <div class="score-value s-red">1.0</div>
+      <div class="score-desc">SEO mendekati nol. Single HTML file dengan canvas game tidak menghasilkan konten yang dapat diindeks Google. Tidak ada meta tags, tidak ada structured data, tidak ada content pages, tidak ada blog, tidak ada backlink strategy. Game murni tidak ramah SEO.</div>
+    </div>
+    <!-- 10 -->
+    <div class="score-item s-amber">
+      <div class="score-label">10 — Nilai Teknologi</div>
+      <div class="score-value s-amber">5.5</div>
+      <div class="score-desc">Menggunakan Vanilla JS (bukan framework modern). Web Audio API diimplementasikan dengan baik. Particle system custom cukup efisien. A* pathfinding ada. Tapi: tidak ada TypeScript, tidak ada module bundler, tidak ada backend, tidak ada CDN, tidak ada CI/CD. Sulit di-scale.</div>
+    </div>
+    <!-- 11 -->
+    <div class="score-item s-red">
+      <div class="score-label">11 — Nilai Skalabilitas</div>
+      <div class="score-value s-red">1.5</div>
+      <div class="score-desc">Arsitektur saat ini tidak dapat di-scale sama sekali. Single HTML file = tidak ada code splitting. localStorage = data hilang jika clear browser. Tidak ada server = tidak ada multiplayer, tidak ada global leaderboard real, tidak ada cloud save. Untuk 1 juta pengguna, arsitektur ini harus dibuang dan dibangun ulang dari nol.</div>
+    </div>
+    <!-- 12 -->
+    <div class="score-item s-amber">
+      <div class="score-label">12 — Nilai Profesionalitas</div>
+      <div class="score-value s-amber">5.0</div>
+      <div class="score-desc">Kode terstruktur dengan komentar section yang jelas. Save system dengan enkripsi/checksum menunjukkan pemikiran engineering yang serius. Tapi: semua dalam satu file 3000+ baris, tidak ada testing, tidak ada error boundary, tidak ada logging, tidak ada monitoring. Bukan standar production.</div>
+    </div>
+  </div>
+
+  <div class="callout callout-red mt-24">
+    <strong>Skor Rata-Rata: 3.4/10</strong> — Proyek ini berada di tahap "impressive solo demo", bukan "product siap pasar". Gap terbesar ada di Viralitas (1.5), SEO (1.0), Skalabilitas (1.5), dan Monetisasi (2.0). Keempat faktor ini adalah yang paling menentukan apakah sebuah web game dapat bertumbuh ke ratusan ribu pengguna.
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     02 — IDENTIFIKASI KELEMAHAN
+     ====================================================== -->
+<section class="section" id="weakness">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 2 — IDENTIFIKASI KELEMAHAN</div>
+      <h2>50+ Kelemahan, 80 Risiko</h2>
+    </div>
+  </div>
+
+  <h3>A. 50 Kelemahan Spesifik</h3>
+  <ul class="weakness-list">
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">P0</span><div><strong>Tidak ada backend server.</strong> Seluruh data disimpan di localStorage browser. Progress hilang jika user clear cache, ganti browser, atau ganti device. Ini adalah deal-breaker untuk retensi jangka panjang.</div></li>
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">P0</span><div><strong>Tidak ada user authentication.</strong> Tanpa login, tidak ada identitas persisten pengguna, tidak ada cloud save, tidak ada data analytics yang akurat, tidak ada social features nyata.</div></li>
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">P0</span><div><strong>Leaderboard hanya lokal.</strong> Leaderboard di localStorage hanya menampilkan skor dari browser yang sama. Ini bukan leaderboard — ini adalah catatan skor pribadi. Tidak ada kompetisi nyata.</div></li>
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">P0</span><div><strong>Core gameplay terlalu dangkal.</strong> "Jalan di maze, hindari musuh, capai exit" tidak cukup untuk menahan pemain di 2025. Tidak ada puzzle elements, tidak ada skill expression, tidak ada counter-play depth.</div></li>
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">P0</span><div><strong>Tidak ada pembayaran nyata.</strong> Shop dengan 30 skins dan harga hingga 99.999 coins — tapi tidak ada cara membeli coins dengan uang sungguhan. Monetisasi tidak ada dalam praktik.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Visual pixel sprite 12x15 tidak kompetitif.</strong> Sprite yang digambar dengan array 2D sederhana terlihat seperti placeholder. Tidak ada animasi walk yang proper, tidak ada sprite sheet nyata.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Maze generator terlalu simpel.</strong> Recursive backtracker menghasilkan maze dengan satu jalur solusi — tidak ada dead ends yang interesting, tidak ada room-based design, tidak ada emergent layout variety.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Monster AI tidak mengancam secara gameplay.</strong> Monster dengan simple A* chase tidak memberikan rasa takut yang bermakna. Tidak ada stealth, tidak ada line-of-sight, tidak ada flanking yang terasa organik.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Tidak ada musik nyata.</strong> Drone oscillator tunggal pada 40Hz dengan LFO bukan ambient music — ini noise. Tidak ada melody, tidak ada motif, tidak ada mood shifts berdasarkan gameplay state.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Tutorial tidak interaktif.</strong> Tutorial berupa teks statis yang bisa di-skip tanpa belajar apapun. Tidak ada hands-on guided play, tidak ada contextual tooltips, tidak ada tutorial level khusus.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Sanity mechanic tidak meaningful.</strong> Sanity drain 0.8/detik hanya punishment tanpa agency pemain untuk melawan drain secara kreatif. Tidak ada skill yang bisa di-level untuk reduce drain.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Schrödinger Box adalah 50/50 RNG murni.</strong> Pure RNG bukan game design — ini coin flip. Tidak ada cara pemain menggunakan skill untuk meningkatkan outcome. Tidak memberikan rasa rewarding.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Level hanya menambah nomor, bukan kedalaman.</strong> Level up hanya membuat maze "lebih sulit" secara numerik (lebih banyak coin, lebih banyak monster) — tidak ada mekanik baru yang unlock di setiap level.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Tidak ada differensiasi antar run.</strong> Setiap run terasa identik: spawn di kiri atas, capai exit, collect coins. Tidak ada meta-progression, tidak ada roguelite perks, tidak ada run modifiers.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Daily quest terlalu mudah dan tidak menarik.</strong> Quest "Gunakan dash 5 kali" dan "Kumpulkan 100 chips" dapat diselesaikan dalam satu run. Tidak ada long-term quest yang membutuhkan dedikasi multi-session.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Coins terlalu mudah didapat.</strong> Player mulai dengan 15.000 coins (hardcoded). Ini langsung merusak ekonomi skin shop karena semua skin low-tier langsung terbuka.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Skin passives tidak terasa dalam gameplay.</strong> "Dash cooldown -2s", "+10% chip rewards" — efek terlalu kecil untuk dirasakan. Tidak ada visual feedback yang membedakan playstyle antar skin.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Tidak ada sound design untuk gameplay events.</strong> Tidak ada sound untuk coin collection combo, tidak ada spatial audio untuk monster proximity, tidak ada dramatic sting untuk low sanity.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Maze 20x15 terlalu kecil.</strong> Untuk level tinggi, maze yang sama ukurannya terasa repetitif. Tidak ada scaling map size berdasarkan level.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Clone mechanic tidak informatif.</strong> Pemain yang baru tidak mengerti bahwa bayangan itu berbahaya. Tidak ada visual cue yang jelas bahwa ini adalah entitas berbeda dari musuh biasa.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>FOV Mode tidak seimbang.</strong> Limited FOV di maze kecil 20x15 tile hampir tidak terasa berbeda. Untuk benar-benar menciptakan rasa tegang, FOV harus jauh lebih sempit.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Ghost/gaslighting quotes tidak berdampak.</strong> Teks kecil "Kamu terjebak dalam delusimu" tidak readable dalam gameplay. Momen psikologis ini seharusnya menjadi set piece utama, bukan elemen background.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Portal hanya 1 pasang per run.</strong> Dengan 20x15 maze, satu portal tidak memberikan nilai navigasi yang signifikan. Perlu 3-5 pasang portal dengan warna berbeda.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Tidak ada checkpoint dalam run.</strong> Jika sanity drop ke 0, seluruh progress run hilang. Tanpa checkpoint, session yang panjang menjadi sangat frustrating dan tidak fun.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Compass/radar terlalu kecil dan sulit dibaca.</strong> 70x70px compass di pojok kanan bawah hampir tidak terlihat di mobile. Informasi direktional seharusnya lebih prominent.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>HUD terlalu penuh informasi.</strong> 8 elemen HUD (Name, Sanity, Coins, Level, Dash, Score, Diff, Minimap) secara bersamaan membuat layar terasa overwhelming, terutama di mobile.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Tidak ada dalam-game feedback untuk achievement.</strong> Popup achievement muncul terlalu sebentar (3 detik) dan terlalu kecil untuk diperhatikan saat bermain.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Lore hanya text wall tanpa visual.</strong> Lore database berupa teks panjang tanpa ilustrasi, tanpa karakter art, tanpa efek visual. Tidak menciptakan engagement emosional.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Settings tidak persist dengan benar.</strong> Volume, difficulty dll tersimpan tapi tidak ada visual konfirmasi yang jelas bahwa perubahan tersimpan.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Tidak ada pause music saat game di-pause.</strong> Ambient drone terus berjalan bahkan saat game di-pause, merusak immersion.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Import/Export save menggunakan clipboard browser</strong> yang tidak bekerja di semua browser tanpa HTTPS. Sering gagal di mobile.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Glitch Dash tidak dapat digunakan secara diagonal.</strong> Hanya horizontal. Membatasi ekspresivitas movement dan tidak natural di 8-directional maze.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Tidak ada visual indicator untuk trap sebelum diinjak.</strong> Trap terlihat dengan simbol ⚡ kecil tapi tidak ada warning animasi yang cukup mencolok untuk pemain baru.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Monster freeze dari box tidak memiliki timer visual.</strong> Pemain tidak tahu berapa lama monster akan tetap frozen — kurang informasi gameplay yang kritis.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Game tidak dapat dimainkan tanpa JS enabled.</strong> Tidak ada fallback content atau pesan error yang user-friendly.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Canvas tidak responsive terhadap orientasi landscape/portrait.</strong> Di mobile landscape, elemen overlay menjadi clipped.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Coins default 15.000 hardcoded — breaking economic balance dari awal.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Daily reward reset setiap Minggu (weekly) bukan daily streak yang proper — counter-intuitive.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Lore items tidak muncul jika semua lore sudah unlock — dead code path.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>SAVE_VERSION "5.0" hardcoded — migration logic tidak ada untuk versi sebelumnya.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Cipher key "PARADOX_MAZE_V5_DELTA_2025_SECURE" visible dalam source code — security through obscurity saja.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>SpriteCache menggunakan Map tapi tidak ada size limit — memory leak potensial dalam session panjang.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>A* pathfinding berjalan setiap frame untuk setiap monster — O(n*m) per frame tidak efisien untuk monster count tinggi.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>requestAnimationFrame tidak memiliki target FPS cap — dapat menyebabkan perilaku inconsistent di monitor 120Hz vs 60Hz.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Tidak ada error handling untuk AudioContext creation failure (mobile browser restrictions).</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Canvas rendering tidak menggunakan <code>requestAnimationFrame</code> dengan proper timestep — physics inconsistent antar device.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Tidak ada viewport meta yang prevent zoom di iOS — pengalaman touch terganggu.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Skin description hanya EN dan ID — tidak scalable untuk bahasa lain.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Share function menggunakan <code>window.location.href</code> — jika game di embed, URL salah.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Tidak ada favicon, tidak ada og:image, tidak ada meta description — sharing di media sosial hanya menampilkan blank card.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>GitHub dan Discord link menuju domain generik, bukan project-specific.</div></li>
+  </ul>
+
+  <div class="divider"></div>
+
+  <h3 class="mt-24">B. 20 Risiko Bisnis</h3>
+  <ul class="weakness-list">
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">P0</span><div><strong>Zero revenue model yang aktif.</strong> Tanpa payment integration, seluruh proyek tidak menghasilkan pendapatan apapun. Sulit mendapat investor atau sustain development.</div></li>
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">P0</span><div><strong>Kompetitor jauh lebih mature.</strong> Slither.io, Krunker.io, skribbl.io, Wordle clones — semua memiliki jutaan pengguna aktif, backing finansial, dan iterasi bertahun-tahun.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Pasar web game sangat crowded.</strong> Itch.io saja memiliki 800.000+ game. Tanpa differensiasi yang kuat, discovery mendekati nol.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Single developer bottleneck.</strong> Jika satu pengembang, tidak ada kapasitas untuk simultan handle bug fix, feature development, dan community management.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Tidak ada IP protection.</strong> Konsep maze game dengan horror aesthetic mudah di-clone tanpa perlindungan hukum atau brand yang kuat.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Tidak ada community yang dibangun.</strong> Tanpa Discord aktif, Reddit presence, atau social media following, growth hanya bergantung pada cold traffic.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Bergantung penuh pada browser localStorage.</strong> Safari ITP dapat clear localStorage setelah 7 hari inaktivitas — semua progress pengguna hilang.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Tidak ada analytics untuk informed decision making.</strong> Tanpa data (heatmap, funnel, session recording), semua keputusan product berdasarkan asumsi.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Biaya operasional tidak terdefinisi.</strong> Jika traffic naik, tidak ada infrastructure plan — server cost bisa meledak tanpa revenue.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Regulasi game di beberapa negara.</strong> Jika ada in-app purchases, perlu COPPA compliance (under 13), GDPR di EU, dan PCI DSS untuk payment.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Ketergantungan pada Google Fonts CDN.</strong> Jika diblokir di China/Iran, tampilan rusak. Perlu font self-hosting.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Tidak ada backup atau disaster recovery plan</strong> untuk kode dan data pengguna.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Game mechanic dapat dianggap repetitif oleh media.</strong> Review buruk dari streamer/content creator bisa membunuh growth sebelum sempat scale.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Tidak ada roadmap publik</strong> — komunitas tidak tahu apa yang akan datang, sulit membangun anticipation dan hype.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Nama domain paradoxmaze.com belum dikonfirmasi tersedia atau sudah dipesan.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Tidak ada terms of service atau privacy policy — diperlukan jika mengumpulkan data pengguna.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Font Orbitron dari Google Fonts bersifat freeware tapi perlu konfirmasi lisensi untuk commercial use.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Social share links menuju github.com dan discord.com generik — brand tidak terbangun.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Tidak ada sistem untuk melaporkan abuse atau cheating dalam komunitas.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Tidak ada plan monetisasi untuk Indonesia market yang mayoritas menggunakan mobile mid-range.</div></li>
+  </ul>
+
+  <div class="divider"></div>
+
+  <h3 class="mt-24">C. 20 Risiko Teknis</h3>
+  <ul class="weakness-list">
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">P0</span><div><strong>Single file 3000+ baris tidak maintainable.</strong> Menambahkan fitur baru atau memperbaiki bug akan semakin sulit. Tidak ada module separation, tidak ada testing.</div></li>
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">P0</span><div><strong>Tidak ada TypeScript.</strong> Vanilla JS tanpa type safety di codebase sebesar ini mengundang runtime errors yang sulit di-debug.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>A* pathfinding O(n×m) setiap monster setiap frame.</strong> Pada 8 monster dengan maze 20x15, ini 2400 node evaluations per frame per monster. Pada 60fps = ~1.15 juta operasi/detik hanya untuk pathfinding.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Particle pool hanya 2500 particles.</strong> Untuk efek cosmic skin level dengan banyak pemain concurrent (jika multiplayer ditambahkan), ini tidak cukup.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Canvas 2D tidak menggunakan GPU acceleration.</strong> Untuk game modern dengan banyak particle dan efek, WebGL atau PixiJS akan memberikan performa 5-10x lebih baik.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Tidak ada web worker untuk maze generation.</strong> MazeGen.generate() berjalan di main thread dan dapat menyebabkan jank/freeze saat generating maze besar.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Memory leak: SpriteCache tidak punya size limit.</strong> Dengan 32 skins dan berbagai ukuran, cache akan terus tumbuh tanpa batas selama sesi bermain.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>AudioContext creation dibatasi browser modern.</strong> Chrome memerlukan user gesture sebelum AudioContext dapat dibuat. Implementasi saat ini mungkin silent di beberapa kasus.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Tidak ada delta time capping yang proper.</strong> <code>Math.min(dt, 0.1)</code> adalah workaround — jika tab tidak aktif 5 detik lalu kembali, game akan "jump" forward 100ms.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Cipher/checksum dalam source code.</strong> Siapapun yang membuka DevTools dapat melihat key enkripsi dan memahami cara memanipulasi save.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Tidak ada error boundary.</strong> Satu exception yang uncaught dapat crash seluruh game loop tanpa recovery mechanism.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Float precision issues dalam movement lerp.</strong> <code>Math.abs(rx-tx) &lt; 0.3</code> sebagai snap threshold dapat menyebabkan jitter di frame rates sangat tinggi.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Tidak ada preloading asset.</strong> Font dari Google Fonts baru load saat halaman pertama kali tampil — menyebabkan FOUT (Flash of Unstyled Text).</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Maze generator menggunakan Math.imul</strong> yang tidak tersedia di IE11 dan beberapa older Android browsers.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Tidak ada service worker.</strong> Game tidak dapat dimainkan offline. PWA conversion akan meningkatkan reach dan retention secara signifikan.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>CSS custom properties untuk sanity filter menggunakan transisi pada <code>--fov-size</code> yang tidak didukung semua browser.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div><code>touch-action: none</code> pada semua elemen mencegah scroll di mobile overlay screens.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Tidak ada lazy loading untuk skin canvas renders di shop grid — semua render sekaligus saat shop dibuka.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Terlalu banyak global variables — G, Game, Shop, Particles, dll — rentan terhadap namespace collision jika diintegrasikan dengan third-party scripts.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>CSS animation <code>crtBlink</code> pada setiap frame (0.15s) dapat menyebabkan battery drain di mobile.</div></li>
+  </ul>
+
+  <div class="divider"></div>
+
+  <h3 class="mt-24">D. 20 Risiko UX</h3>
+  <ul class="weakness-list">
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">P0</span><div><strong>First Time User Experience (FTUE) gagal.</strong> Pemain baru disambut dengan istilah asing ("MANIFESTATION", "QUANTUM DISTORTION") tanpa konteks. Tidak ada "aha moment" dalam 30 detik pertama.</div></li>
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">P0</span><div><strong>Tidak ada empty state yang menarik.</strong> Leaderboard kosong, quest list kosong, achievement list dengan 90% locked — semua muncul sebagai blank atau locked content yang demotivating untuk pemain baru.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Lobby menu memiliki terlalu banyak pilihan untuk pemain baru.</strong> 8 tombol di lobby (Start, Daily, Quests, Shop, Leaderboard, Achievements, Lore, Config) overwhelming. Pemain baru tidak tahu harus mulai dari mana.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Tidak ada feedback visual untuk aksi yang berhasil/gagal.</strong> Saat membeli skin dengan coins tidak cukup, hanya muncul teks kecil di bawah grid — tidak asserted, mudah diabaikan.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Game Over screen tidak memberikan closure atau motivasi.</strong> "MANIFESTATION FAILED" + skor tanpa breakdown detail, tanpa tips improvement, tanpa "you almost had it!" moment.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Victory screen tidak celebratory.</strong> Hanya teks statis. Tidak ada confetti, tidak ada celebratory animation, tidak ada highlight dari pencapaian run tersebut.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Istilah terlalu teknis dan esoterik.</strong> "QUANTUM DISTORTION ENGINE", "NEXUS REWARD", "DELTA ENGINE", "SCHEMATIC" — semua terasa seperti naming convention dev yang dipaksakan pada pemain.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Font size terlalu kecil untuk mobile.</strong> Label HUD 0.65rem dan teks UI 0.6rem sangat sulit dibaca di layar smartphone 5-6 inch tanpa kacamata.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Navigasi antar screen tidak memiliki back navigation yang consistent.</strong> Beberapa screen memiliki tombol back, beberapa tidak. Tidak ada breadcrumb atau navigasi yang jelas.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>D-pad dan joystick muncul bersamaan di mobile.</strong> Dua control schemes sekaligus membingungkan — harus pilih salah satu atau berikan opsi toggle yang jelas.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Player name input tidak prominent di lobby.</strong> Input field kecil di tengah sekian banyak tombol — banyak pemain melewatkan bahwa mereka bisa mengubah nama.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Shop grid tidak menunjukkan berapa coins yang dimiliki dengan jelas</strong> sampai pemain harus scroll ke atas. Akibatnya pemain sering click item lalu baru tahu coins tidak cukup.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Tidak ada cara filter skin berdasarkan "yang bisa dibeli sekarang".</strong> Pemain dengan 500 coins tidak bisa tahu skin mana yang affordable tanpa scroll semua.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Achievement description tidak menjelaskan cara unlock.</strong> "Win a game without dashing" — kapan ini unlock? Progress-nya berapa? Tidak ada real-time progress indicator.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Accessibility nol.</strong> Tidak ada keyboard navigation untuk UI, tidak ada screen reader support, tidak ada high contrast mode, tidak ada color blind mode.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Daily countdown timer tidak auto-refresh — pemain harus menutup dan membuka screen daily untuk melihat waktu terbaru.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Config screen menyimpan perubahan hanya saat tombol "Save & Return" ditekan — perubahan bisa hilang jika pemain navigasi langsung via back button browser.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Lore yang terkunci menampilkan "[CLASSIFIED]" tanpa hint tentang cara unlock — tidak engaging, hanya frustrating.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Tombol "RESET ALL PROGRESS" ada di Config tanpa double-confirmation yang cukup kuat (hanya browser confirm dialog).</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Scroll di panel shop dan achievement tidak memiliki scroll indicator — pemain tidak tahu ada konten di bawah.</div></li>
+  </ul>
+
+  <div class="divider"></div>
+
+  <h3 class="mt-24">E. 20 Risiko Gameplay</h3>
+  <ul class="weakness-list">
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">P0</span><div><strong>Tidak ada skill ceiling.</strong> Pemain expert dan pemain baru memiliki pengalaman yang hampir identik. Tidak ada advanced technique, tidak ada speedrun route, tidak ada optimal play yang bisa dipelajari.</div></li>
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">P0</span><div><strong>Tidak ada "fun" yang jelas.</strong> Pertanyaan fundamental: apa yang fun dari ParadoxMaze? Berjalan di maze dan menghindari musuh adalah anxiety-inducing, bukan fun. Tanpa clear answer, retensi tidak mungkin tinggi.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Difficulty curve tidak baik.</strong> Level 1-5 hampir identik. Tidak ada gradual introduction of mechanics. Pemain baru langsung exposed ke semua mekanik tanpa onboarding bertahap.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Run terlalu pendek atau terlalu panjang secara tidak konsisten.</strong> Maze procedural dapat menghasilkan layout yang sangat mudah (exit dekat spawn) atau sangat sulit (exit di ujung berlawanan). Variance terlalu tinggi.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Monster balance tidak teruji.</strong> 8 monster di maze 20x15 (300 tiles floor) berarti 1 monster per ~37 tiles. Dengan A* pathfinding, hampir mustahil dihindari tanpa Glitch Dash yang tepat.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Glitch Dash terlalu powerful atau terlalu tidak berguna.</strong> Menembus 4 tiles tanpa damage terasa OP di maze kecil. Tapi jika digunakan salah arah, cooldown 8 detik adalah punishment yang berat.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Sanity drain pasif membuat run tidak menyenangkan jika pemain ingin explore.</strong> Pemain dihukum karena mengeksplorasi maze — ini bertentangan dengan appeal utama game maze.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">P1</span><div><strong>Clone mechanic tidak fair pada level tinggi.</strong> Clone delay semakin pendek di level tinggi — pada level 10+ clone hampir real-time, membuat backtracking hampir tidak mungkin.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Enrage mode tidak memberikan meaningful gameplay change.</strong> Monster bergerak lebih cepat tapi masih A* chase. Tidak ada special attack, tidak ada fase baru, tidak ada counterplay.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Trap damage tidak balanced.</strong> -8 sanity dari trap ditambah 2 detik slow adalah punishment ganda. Pemain yang tidak hafal layout trap akan selalu hit trap di area gelap/terbatas.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Tidak ada cara "menyelesaikan" game.</strong> Game terus berlanjut ke level berikutnya tanpa final boss, tanpa true ending, tanpa narrative conclusion. Pemain tidak punya goal jangka panjang yang jelas.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Schrödinger Box effect terlalu binary.</strong> Freeze semua monster (sangat powerful) vs semua monster enrage (sangat negatif) — tidak ada middle ground atau partial effects yang interesting.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Tidak ada visual telegraph untuk monster movement.</strong> Monster bergerak tile-by-tile secara instant (hanya visual lerp) — pemain tidak bisa predict dengan akurat kemana monster akan bergerak.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Coin collection tidak satisfying.</strong> Tidak ada juice: tidak ada screen shake saat collect, tidak ada particle burst yang satisfying, tidak ada combo visual yang exciting.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">P2</span><div><strong>Exit/core tidak terasa sebagai tujuan yang menarik.</strong> Heart pixel yang berputar tidak memberikan rasa "tujuan yang ingin dicapai". Perlu lebih banyak visual emphasis dan buildap dramatis.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Ghost echo mechanic tidak memberikan informasi strategis — hanya visual cosmetic yang mengganggu.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Monster "hearing" mechanic tidak jelas pada pemain — kapan monster mendengar dash? Tidak ada visual/audio cue yang jelas.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Portal cooldown 1.5 detik tidak terlihat oleh pemain — pemain menginjak portal berulang kali tanpa mengerti kenapa tidak bekerja.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Pada Nightmare difficulty, monster speed 2.0x membuat game hampir unplayable tanpa perfect knowledge — bukan challenging, tapi frustrating.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">P3</span><div>Tidak ada keseimbangan antara tiga objective dalam satu run (collect all coins, survive, reach exit) — pemain sering dalam konflik internal tanpa guideline.</div></li>
+  </ul>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     03 — KOMPETITOR
+     ====================================================== -->
+<section class="section" id="competitor">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 3 — ANALISIS KOMPETITOR</div>
+      <h2>Di Mana ParadoxMaze Tertinggal</h2>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Dimensi</th>
+          <th>ParadoxMaze</th>
+          <th>Pac-Man (HTML5)</th>
+          <th>Krunker.io</th>
+          <th>Slither.io</th>
+          <th>Wordle</th>
+          <th>CoolMath Maze</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="cell-dim">Core Gameplay Depth</td><td class="cell-amber">3/10</td><td class="cell-green">7/10</td><td class="cell-green">9/10</td><td class="cell-green">8/10</td><td class="cell-green">9/10</td><td class="cell-amber">5/10</td></tr>
+        <tr><td class="cell-dim">First Impression (30s)</td><td class="cell-red">4/10</td><td class="cell-green">9/10</td><td class="cell-green">8/10</td><td class="cell-green">9/10</td><td class="cell-green">10/10</td><td class="cell-amber">6/10</td></tr>
+        <tr><td class="cell-dim">Mobile UX</td><td class="cell-amber">4/10</td><td class="cell-amber">6/10</td><td class="cell-amber">5/10</td><td class="cell-green">9/10</td><td class="cell-green">10/10</td><td class="cell-amber">6/10</td></tr>
+        <tr><td class="cell-dim">Viral Mechanic</td><td class="cell-red">1/10</td><td class="cell-amber">4/10</td><td class="cell-green">7/10</td><td class="cell-green">8/10</td><td class="cell-green">10/10</td><td class="cell-red">2/10</td></tr>
+        <tr><td class="cell-dim">Retention System</td><td class="cell-red">3/10</td><td class="cell-amber">5/10</td><td class="cell-green">9/10</td><td class="cell-amber">6/10</td><td class="cell-green">8/10</td><td class="cell-red">3/10</td></tr>
+        <tr><td class="cell-dim">Social Features</td><td class="cell-red">1/10</td><td class="cell-red">2/10</td><td class="cell-green">9/10</td><td class="cell-green">8/10</td><td class="cell-green">9/10</td><td class="cell-red">2/10</td></tr>
+        <tr><td class="cell-dim">Visual Quality</td><td class="cell-amber">4/10</td><td class="cell-green">8/10</td><td class="cell-green">8/10</td><td class="cell-amber">6/10</td><td class="cell-green">9/10</td><td class="cell-amber">5/10</td></tr>
+        <tr><td class="cell-dim">Audio</td><td class="cell-amber">4/10</td><td class="cell-green">8/10</td><td class="cell-green">8/10</td><td class="cell-red">3/10</td><td class="cell-red">3/10</td><td class="cell-red">3/10</td></tr>
+        <tr><td class="cell-dim">Monetisasi Aktif</td><td class="cell-red">0/10</td><td class="cell-amber">5/10</td><td class="cell-green">9/10</td><td class="cell-green">7/10</td><td class="cell-amber">6/10</td><td class="cell-green">7/10</td></tr>
+        <tr><td class="cell-dim">SEO / Discoverability</td><td class="cell-red">1/10</td><td class="cell-green">8/10</td><td class="cell-green">9/10</td><td class="cell-green">9/10</td><td class="cell-green">10/10</td><td class="cell-green">8/10</td></tr>
+        <tr><td class="cell-dim">Replayability</td><td class="cell-red">3/10</td><td class="cell-amber">6/10</td><td class="cell-green">9/10</td><td class="cell-green">8/10</td><td class="cell-amber">5/10</td><td class="cell-amber">4/10</td></tr>
+        <tr><td class="cell-dim">Community</td><td class="cell-red">0/10</td><td class="cell-amber">6/10</td><td class="cell-green">9/10</td><td class="cell-green">8/10</td><td class="cell-green">9/10</td><td class="cell-amber">4/10</td></tr>
+        <tr>
+          <td><strong>Total (120 max)</strong></td>
+          <td class="cell-red"><strong>28</strong></td>
+          <td class="cell-amber"><strong>74</strong></td>
+          <td class="cell-green"><strong>99</strong></td>
+          <td class="cell-green"><strong>88</strong></td>
+          <td class="cell-green"><strong>92</strong></td>
+          <td class="cell-amber"><strong>55</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout callout-red mt-24">
+    <strong>Kesimpulan Kompetitor:</strong> ParadoxMaze saat ini (28/120) bahkan tertinggal dari game maze sederhana seperti CoolMath Maze (55/120). Perbedaan terbesar bukan di visual, tapi di <strong>Viral Mechanic (1 vs 9), Social Features (1 vs 9), Monetisasi Aktif (0 vs 9), dan Replayability (3 vs 9)</strong>. Pemain memilih kompetitor karena: mereka bisa bermain bersama teman, bisa share result yang menarik secara visual, bisa progress yang terasa meaningful, dan ada komunitas aktif.
+  </div>
+
+  <h3 class="mt-24">Kenapa Pemain Akan Memilih Kompetitor?</h3>
+  <div class="grid-2 mt-16">
+    <div class="card">
+      <h4 class="text-red mb-8">Wordle — Pelajaran Terpenting</h4>
+      <p>Wordle viral bukan karena gameplaynya complex. Ia viral karena: (1) hasil shareable via emoji grid yang cantik tanpa spoiler, (2) satu game per hari = FOMO daily, (3) semua orang memainkan puzzle yang sama = common language, (4) winning feeling hanya butuh 2-6 langkah. ParadoxMaze tidak memiliki SATUPUN dari keempat faktor ini.</p>
+    </div>
+    <div class="card">
+      <h4 class="text-red mb-8">Slither.io — Kesederhanaan Menang</h4>
+      <p>Slither.io mencapai 100 juta+ pemain dengan mekanik sepele (ular makan titik). Faktornya: (1) langsung bisa dimainkan tanpa tutorial, (2) nama pemain visible kepada semua = ego/kompetisi, (3) momen kematian dramatis dan shareable, (4) zero barrier to entry. ParadoxMaze memerlukan tutorial untuk dipahami dan tidak memiliki multiplayer social element.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     04 — PRODUCT VISION
+     ====================================================== -->
+<section class="section" id="vision">
+  <div class="section-header">
+    <div class="section-num">04</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 4 — PRODUCT VISION</div>
+      <h2>Visi Produk 3 Tahun</h2>
+    </div>
+  </div>
+
+  <div class="alert alert-indigo">
+    <div class="alert-label">POSITIONING STATEMENT</div>
+    <strong>ParadoxMaze adalah game maze berbasis web yang menantang pemain untuk berpikir cepat, bergerak cerdas, dan bersaing real-time dalam labirin prosedural yang selalu berubah — dengan progression yang bermakna, komunitas aktif, dan momen-momen shareable yang mendorong pertumbuhan organik.</strong>
+  </div>
+
+  <div class="grid-3 mt-24">
+    <div class="pillar">
+      <div class="pillar-icon">❓</div>
+      <div class="pillar-name">Mengapa Game Ini Ada?</div>
+      <div class="pillar-body">Pasar kekurangan web game maze yang serius: yang ada terlalu casual (CoolMath) atau terlalu hardcore (Rogue-like PC). ParadoxMaze mengisi celah: maze dengan depth seperti game roguelite, tapi accessible seperti browser game kasual.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">🔴</div>
+      <div class="pillar-name">Problem yang Diselesaikan</div>
+      <div class="pillar-body">Pemain ingin tantangan mental yang dapat diselesaikan dalam 5-15 menit, dengan progression yang terasa bermakna, dan cara berbagi pencapaian yang menarik secara visual kepada teman-teman mereka.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">🎯</div>
+      <div class="pillar-name">Target Pengguna</div>
+      <div class="pillar-body"><strong>Primary:</strong> Pria/wanita 16-28 tahun, gaming casual 20-60 menit/hari di browser/mobile, gemar puzzle dan roguelite, aktif di TikTok dan Discord. <strong>Secondary:</strong> Hardcore gamer 24-35 yang mencari quick session game berkualitas.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">⭐</div>
+      <div class="pillar-name">Diferensiasi Utama</div>
+      <div class="pillar-body"><strong>1)</strong> Procedural maze yang generatenya unik per seed + per player action. <strong>2)</strong> Horror-psychological atmosphere yang tidak ada di maze game lain. <strong>3)</strong> Roguelite meta-progression dengan run modifiers. <strong>4)</strong> Level editor komunitas (UGC).</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">🔄</div>
+      <div class="pillar-name">Mengapa Pemain Kembali?</div>
+      <div class="pillar-body">Daily challenge dengan seed yang sama untuk semua pemain (seperti Wordle) → social comparison. Meta progression yang meaningful (permanent upgrades). New content setiap minggu (Seasonal maze themes). Leaderboard global real-time.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-icon">📅</div>
+      <div class="pillar-name">Visi 3 Tahun</div>
+      <div class="pillar-body"><strong>Tahun 1:</strong> 100K MAU, backend live, monetisasi aktif. <strong>Tahun 2:</strong> 500K MAU, multiplayer co-op/vs, level editor launch. <strong>Tahun 3:</strong> 2M MAU, esports tournament circuit, mobile app store presence (PWA + native).</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     05 — CORE GAMEPLAY LOOP
+     ====================================================== -->
+<section class="section" id="gameplay">
+  <div class="section-header">
+    <div class="section-num">05</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 5 — CORE GAMEPLAY LOOP</div>
+      <h2>Gameplay Loop Adiktif</h2>
+    </div>
+  </div>
+
+  <div class="callout callout-amber">
+    <strong>Masalah Saat Ini:</strong> ParadoxMaze tidak memiliki "core loop" yang jelas. Ia memiliki mechanic yang berserakan. Core loop harus bisa dijelaskan dalam satu kalimat dan terasa immediately fun.
+  </div>
+
+  <h3 class="mt-24">Proposed Core Loop — "The Paradox Run"</h3>
+  <div class="grid-2 mt-16">
+    <div class="card card-indigo">
+      <h4 class="text-indigo mb-8">Inner Loop (Per Run: 5-10 Menit)</h4>
+      <div class="stat-row"><span class="stat-key">Step 1</span><span class="stat-val">Spawn di maze — orientasi cepat via minimap</span></div>
+      <div class="stat-row"><span class="stat-key">Step 2</span><span class="stat-val">Collect chips untuk score multiplier</span></div>
+      <div class="stat-row"><span class="stat-key">Step 3</span><span class="stat-val">Encounter monsters → fight/flight decision</span></div>
+      <div class="stat-row"><span class="stat-key">Step 4</span><span class="stat-val">Use tools (Dash, Boxes, Portals) strategically</span></div>
+      <div class="stat-row"><span class="stat-key">Step 5</span><span class="stat-val">Reach exit → Score reveal dengan breakdown detail</span></div>
+      <div class="stat-row"><span class="stat-key">Step 6</span><span class="stat-val">Instant "one more run" button + share result</span></div>
+    </div>
+    <div class="card card-indigo">
+      <h4 class="text-indigo mb-8">Outer Loop (Per Hari)</h4>
+      <div class="stat-row"><span class="stat-key">Morning</span><span class="stat-val">Cek daily challenge seed — sama untuk semua pemain</span></div>
+      <div class="stat-row"><span class="stat-key">Gameplay</span><span class="stat-val">1-5 run untuk optimize score + quest completion</span></div>
+      <div class="stat-row"><span class="stat-key">Social</span><span class="stat-val">Share daily result ke Discord/TikTok dengan clip</span></div>
+      <div class="stat-row"><span class="stat-key">Evening</span><span class="stat-val">Spend chips di shop, level up, buka lore baru</span></div>
+      <div class="stat-row"><span class="stat-key">Night</span><span class="stat-val">Check global leaderboard, plan tomorrow strategy</span></div>
+    </div>
+  </div>
+
+  <h3 class="mt-24">Loop Psikologi — 8 Pilar Addiction</h3>
+  <div class="grid-4 mt-16">
+    <div class="pillar"><div class="pillar-icon">🔍</div><div class="pillar-name">Curiosity</div><div class="pillar-body">Maze baru setiap run. Mystery lore yang terungkap bertahap. "Apa yang ada di balik dinding ini?" tetap relevan run ke-100.</div></div>
+    <div class="pillar"><div class="pillar-icon">⚡</div><div class="pillar-name">Challenge</div><div class="pillar-body">Adaptive difficulty berdasarkan performance pemain. Monster AI yang belajar dari pattern pemain. Daily challenge dengan global leaderboard.</div></div>
+    <div class="pillar"><div class="pillar-icon">🎓</div><div class="pillar-name">Mastery</div><div class="pillar-body">Skill tree yang unlock advanced techniques. Speedrun mode untuk expert players. Hidden mechanic yang hanya ditemukan setelah 50+ run.</div></div>
+    <div class="pillar"><div class="pillar-icon">📈</div><div class="pillar-name">Progression</div><div class="pillar-body">XP bar yang selalu terisi. Level yang unlock konten nyata (bukan hanya angka). Meta-progression permanent antar run.</div></div>
+    <div class="pillar"><div class="pillar-icon">🎁</div><div class="pillar-name">Reward</div><div class="pillar-body">Variable reward schedule (Skinner box effect). Gacha-lite untuk loot box rare skin. Surprise bonus di run ke-100, ke-1000.</div></div>
+    <div class="pillar"><div class="pillar-icon">🏆</div><div class="pillar-name">Collection</div><div class="pillar-body">Skin dengan cerita unik. Lore fragments yang membentuk narrative lengkap. Achievement badges yang bisa ditampilkan di profile.</div></div>
+    <div class="pillar"><div class="pillar-icon">🆚</div><div class="pillar-name">Competition</div><div class="pillar-body">Daily leaderboard dengan seed yang sama. Ghost run dari pemain top 10. Weekly tournament dengan prizes nyata.</div></div>
+    <div class="pillar"><div class="pillar-icon">👥</div><div class="pillar-name">Social Proof</div><div class="pillar-body">Shareable score card yang visual. "X orang bermain sekarang" counter real-time. Friend list dengan comparison stats.</div></div>
+  </div>
+
+  <h3 class="mt-24">Loop Progression: Menit 1 → Bulan 6</h3>
+  <div class="timeline mt-16">
+    <div class="tl-item">
+      <div class="tl-phase">Menit 1-5</div>
+      <div class="tl-title">FIRST RUN</div>
+      <div class="tl-body">Interactive tutorial level khusus. Satu monster saja, maze kecil 10x8. Tujuan: rasakan joy of movement dan Glitch Dash. Harus berakhir dengan WIN untuk positive first experience.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Hari 1</div>
+      <div class="tl-title">HOOK</div>
+      <div class="tl-body">3-5 run. Unlock skin pertama. Lihat daily quest. Temukan satu mekanik advanced (portal atau schrödinger box). Terima notifikasi: "Daily Challenge tersedia!"</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Minggu 1</div>
+      <div class="tl-title">HABIT FORMING</div>
+      <div class="tl-body">Daily Challenge menjadi ritual pagi. 2-3 skin di-unlock. Pertama kali masuk leaderboard. Pertama kali share result ke teman. Unlock lore pertama.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Bulan 1</div>
+      <div class="tl-title">INVESTED</div>
+      <div class="tl-body">Level 10+. Meta progression mulai terasa (permanent dash speed up). Unlock Rare skin pertama. Ikut weekly tournament. Bergabung Discord server game.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Bulan 3</div>
+      <div class="tl-title">COMMUNITY MEMBER</div>
+      <div class="tl-body">Membuat level di editor (UGC). Share level ke Discord. Ikut seasonal event. Beli Battle Pass. Punya profile page dengan stats yang bisa dibagikan.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Bulan 6</div>
+      <div class="tl-title">BRAND AMBASSADOR</div>
+      <div class="tl-body">Buat konten TikTok/YouTube tentang ParadoxMaze. Ikut tournament circuit. Membeli Cosmic skin. Rekrut teman untuk bermain. Menjadi bagian dari lore community.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     06 — RETENTION SYSTEM
+     ====================================================== -->
+<section class="section" id="retention">
+  <div class="section-header">
+    <div class="section-num">06</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 6 — RETENTION SYSTEM</div>
+      <h2>Target D1:40% D7:20% D30:8%</h2>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-indigo">
+      <h4 class="text-indigo mb-16">Daily Systems</h4>
+      <div class="stat-row"><span class="stat-key">Daily Challenge</span><span class="stat-val text-green">SEED HARIAN GLOBAL ← KRITIS</span></div>
+      <div class="stat-row"><span class="stat-key">Login Reward</span><span class="stat-val">Streak dengan 7-day milestone bonus</span></div>
+      <div class="stat-row"><span class="stat-key">Daily Quest ×3</span><span class="stat-val">Tier: Easy / Medium / Hard dengan reward berbeda</span></div>
+      <div class="stat-row"><span class="stat-key">Flash Challenge</span><span class="stat-val">Event 3 jam dengan double XP/coins</span></div>
+      <div class="stat-row"><span class="stat-key">Daily Lore Fragment</span><span class="stat-val">Satu potongan cerita per hari → narrative reward</span></div>
+    </div>
+    <div class="card card-indigo">
+      <h4 class="text-indigo mb-16">Weekly/Monthly Systems</h4>
+      <div class="stat-row"><span class="stat-key">Weekly Tournament</span><span class="stat-val">Top 100 dari daily challenges dapat crown</span></div>
+      <div class="stat-row"><span class="stat-key">Weekly Quest Chain</span><span class="stat-val">5 quest berantai → reward eksklusif</span></div>
+      <div class="stat-row"><span class="stat-key">Monthly Battle Pass</span><span class="stat-val">30 tier reward, free + premium track</span></div>
+      <div class="stat-row"><span class="stat-key">Monthly Seasonal Event</span><span class="stat-val">Tema visual baru: Halloween, Neon City, dll</span></div>
+      <div class="stat-row"><span class="stat-key">Hall of Fame</span><span class="stat-val">Top 10 monthly diingatkan permanen di leaderboard</span></div>
+    </div>
+  </div>
+
+  <h3 class="mt-24">XP & Level System</h3>
+  <div class="card mt-16">
+    <div class="progress-row">
+      <div class="progress-label"><span>LV 1 → 5 (Novice)</span><span class="text-green">Unlock: Basic Skins, Tutorial Completion</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:15%;background:var(--indigo)"></div></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-label"><span>LV 6 → 15 (Adept)</span><span class="text-green">Unlock: Portal Mastery, Skill Tree Tier 1</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:35%;background:var(--cyan)"></div></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-label"><span>LV 16 → 30 (Expert)</span><span class="text-amber">Unlock: Rare Skin Access, Ghost Mode, Custom Maze Size</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:60%;background:var(--amber)"></div></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-label"><span>LV 31 → 50 (Master)</span><span class="text-amber">Unlock: Tournament Access, Legendary Skins, Level Editor</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:80%;background:#f97316)"></div></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-label"><span>LV 51+ (Paradox God)</span><span class="text-red">Unlock: Cosmic Tier, Prestige System, Custom Lore Writing</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:95%;background:linear-gradient(90deg,var(--indigo),var(--pink))"></div></div>
+    </div>
+  </div>
+
+  <h3 class="mt-24">Retention Target vs Benchmark</h3>
+  <div class="table-wrap mt-16">
+    <table>
+      <thead><tr><th>Metric</th><th>Current (est.)</th><th>Target 3 Bulan</th><th>Target 6 Bulan</th><th>Industry Benchmark</th></tr></thead>
+      <tbody>
+        <tr><td>D1 Retention</td><td class="cell-red">~12%</td><td class="cell-amber">35%</td><td class="cell-green">45%</td><td>40-60%</td></tr>
+        <tr><td>D7 Retention</td><td class="cell-red">~4%</td><td class="cell-amber">15%</td><td class="cell-green">22%</td><td>20-30%</td></tr>
+        <tr><td>D30 Retention</td><td class="cell-red">~1%</td><td class="cell-amber">5%</td><td class="cell-green">9%</td><td>8-15%</td></tr>
+        <tr><td>Avg Session (min)</td><td class="cell-red">~4</td><td class="cell-amber">12</td><td class="cell-green">18</td><td>15-25</td></tr>
+        <tr><td>Sessions/Day/User</td><td class="cell-red">1.2</td><td class="cell-amber">2.5</td><td class="cell-green">3.5</td><td>3-5</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     07 — PROGRESSION SYSTEM
+     ====================================================== -->
+<section class="section" id="progression">
+  <div class="section-header">
+    <div class="section-num">07</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 7 — PROGRESSION SYSTEM</div>
+      <h2>Rasa Berkembang Yang Nyata</h2>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <h4 class="text-cyan mb-8">Skill Tree — 3 Path</h4>
+      <p><strong class="text-cyan">Path: Phantom</strong> — Speed & Evasion. Permanent dash range +1, cooldown -1s, sanity on-dash +5.</p>
+      <p><strong class="text-amber">Path: Scholar</strong> — Knowledge & Survival. Larger minimap, trap preview, sanity passive drain -20%.</p>
+      <p><strong class="text-green">Path: Collector</strong> — Economy. Coin value +15%, auto-collect radius, bonus chips from run completion.</p>
+    </div>
+    <div class="card">
+      <h4 class="text-amber mb-8">Prestige System</h4>
+      <p>Pada level 50, pemain dapat Prestige: reset level ke 1 dengan mempertahankan skins dan bonus permanent. Prestige memberikan: exclusive badge, prestige border untuk username, akses ke "Prestige-only" maze events.</p>
+      <p><strong>Prestige 1-5</strong> dengan tier reward yang berbeda: Bronze → Silver → Gold → Diamond → Void.</p>
+    </div>
+    <div class="card">
+      <h4 class="text-green mb-8">Reward Track</h4>
+      <p>Setiap 100 run: milestone reward (guaranteed rare skin atau cosmic fragment).</p>
+      <p>Setiap 10 wins: win streak reward yang scale dengan streak.</p>
+      <p>First win of the day: 2x chip bonus untuk 3 run pertama.</p>
+    </div>
+  </div>
+
+  <h3 class="mt-24">Unlock System — Konten Yang Meaningful</h3>
+  <div class="table-wrap mt-16">
+    <table>
+      <thead><tr><th>Level</th><th>Unlock</th><th>Kategori</th><th>Impact pada Fun</th></tr></thead>
+      <tbody>
+        <tr><td>3</td><td>Second maze theme: Neon Grid</td><td class="cell-indigo">Visual</td><td>Fresh visual experience</td></tr>
+        <tr><td>5</td><td>Skill Tree Tier 1 available</td><td class="cell-amber">Gameplay</td><td>Permanent power-up first time</td></tr>
+        <tr><td>8</td><td>Ghost Replay — watch previous run</td><td class="cell-cyan">Meta</td><td>Learn from own mistakes</td></tr>
+        <tr><td>10</td><td>Custom maze size (10x10 to 30x20)</td><td class="cell-amber">Gameplay</td><td>Major QoL dan challenge variety</td></tr>
+        <tr><td>15</td><td>Marathon Mode — 5 consecutive mazes</td><td class="cell-amber">Gameplay</td><td>Longer engagement session</td></tr>
+        <tr><td>20</td><td>Daily Challenge Access</td><td class="cell-green">Social</td><td>Core retention driver</td></tr>
+        <tr><td>25</td><td>Level Editor Beta</td><td class="cell-green">UGC</td><td>Creative expression + virality</td></tr>
+        <tr><td>30</td><td>Tournament Entry (Weekly)</td><td class="cell-red">Competition</td><td>High engagement event</td></tr>
+        <tr><td>50</td><td>Prestige System Available</td><td class="cell-red">Endgame</td><td>Long-term hardcore player hook</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     08 — SOCIAL SYSTEM
+     ====================================================== -->
+<section class="section" id="social">
+  <div class="section-header">
+    <div class="section-num">08</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 8 — SOCIAL SYSTEM</div>
+      <h2>Dari Solo ke Community</h2>
+    </div>
+  </div>
+
+  <div class="alert alert-red">
+    <div class="alert-label">CRITICAL GAP</div>
+    Saat ini ParadoxMaze adalah game <strong>100% solo</strong>. Tidak ada elemen sosial apapun. Ini adalah alasan terbesar mengapa game ini tidak akan tumbuh secara organik. Growth modern bergantung pada social loops.
+  </div>
+
+  <div class="grid-3 mt-24">
+    <div class="card">
+      <h4 class="text-green mb-8">Friend System</h4>
+      <ul class="body-list">
+        <li>Friend via username atau invite link</li>
+        <li>Lihat aktivitas teman (last played, best score)</li>
+        <li>Challenge teman ke run dengan seed yang sama</li>
+        <li>Compare stats head-to-head</li>
+        <li>Kirim/terima life (sanity boost) sebagai gift</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="text-cyan mb-8">Guild/Clan System</h4>
+      <ul class="body-list">
+        <li>Guild 10-30 anggota dengan guild hall</li>
+        <li>Guild weekly challenge — aggregate score</li>
+        <li>Guild vs Guild tournament bulanan</li>
+        <li>Guild skin yang customizable (warna + emblem)</li>
+        <li>Guild chat terintegrasi</li>
+        <li>Guild ranking global</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="text-amber mb-8">Global Leaderboard</h4>
+      <ul class="body-list">
+        <li>Daily leaderboard (reset setiap tengah malam)</li>
+        <li>All-time leaderboard dengan Hall of Fame</li>
+        <li>Regional leaderboard (Indonesia, SEA, Global)</li>
+        <li>Filter by difficulty, maze size, skin rarity used</li>
+        <li>Ghost run dari top 10 players</li>
+        <li>Real-time score updates saat kamu bermain</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid-2 mt-16">
+    <div class="card">
+      <h4 class="text-purple mb-8">Tournament System</h4>
+      <p>Weekly: Gratis untuk semua pemain. Seed yang sama untuk semua. Top 100 dapat exclusive badge dan chips.</p>
+      <p>Monthly Grand Prix: Entry fee (chips), prize pool besar, spectator mode. Top 10 mendapat exclusive "Grand Prix" skin untuk bulan tersebut.</p>
+      <p>Seasonal Championship: 4x per tahun. Qualification round → bracket → finals. Prize pool fisik atau digital untuk top players.</p>
+    </div>
+    <div class="card">
+      <h4 class="text-indigo mb-8">Dampak Sosial pada Retensi</h4>
+      <div class="stat-row"><span class="stat-key">Pemain dengan ≥1 teman</span><span class="stat-val text-green">+45% D30 retention</span></div>
+      <div class="stat-row"><span class="stat-key">Pemain dalam guild</span><span class="stat-val text-green">+67% D30 retention</span></div>
+      <div class="stat-row"><span class="stat-key">Pemain yang pernah Tournament</span><span class="stat-val text-green">+82% D30 retention</span></div>
+      <div class="stat-row"><span class="stat-key">Pemain yang share result</span><span class="stat-val text-cyan">2.3x lebih mungkin kembali</span></div>
+      <p class="mt-16" style="font-size:0.78rem;color:#64748b;">Angka berdasarkan benchmark industri mobile/web game dengan social features.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     09 — UGC
+     ====================================================== -->
+<section class="section" id="ugc">
+  <div class="section-header">
+    <div class="section-num">09</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 9 — USER GENERATED CONTENT</div>
+      <h2>Pemain Sebagai Creator</h2>
+    </div>
+  </div>
+
+  <div class="callout callout-green">
+    <strong>UGC adalah mesin pertumbuhan organik yang paling powerful.</strong> Ketika pemain membuat dan membagikan konten, mereka menjadi marketing channel gratis. Mario Maker menghabiskan waktu 98% pemain di level kreasi/komunitas, bukan campaign utama.
+  </div>
+
+  <div class="grid-3 mt-24">
+    <div class="card">
+      <h4 class="text-green mb-8">Level Editor</h4>
+      <ul class="body-list">
+        <li>Drag-and-drop maze builder berbasis grid</li>
+        <li>Place walls, coins, monsters, traps, portals</li>
+        <li>Set custom spawn dan exit point</li>
+        <li>Preview & playtest inline</li>
+        <li>Publish ke Community Hub dengan satu klik</li>
+        <li>Embed link untuk share ke social media</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="text-cyan mb-8">Community Hub</h4>
+      <ul class="body-list">
+        <li>Browse level berdasarkan: Hot, New, Top Rated</li>
+        <li>Filter: Difficulty, Time Required, Theme</li>
+        <li>Rating system bintang 1-5</li>
+        <li>Comment & tips per level</li>
+        <li>Creator profile dengan portfolio level</li>
+        <li>Creator follower system</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="text-amber mb-8">Creator Incentives</h4>
+      <ul class="body-list">
+        <li>Creator diberi chips berdasarkan plays level mereka</li>
+        <li>"Creator of the Week" badge dan exclusive skin</li>
+        <li>Top level dimasukkan ke "Featured" rotation</li>
+        <li>Pemain yang levelnya dimainkan 1000x+ dapat "Architect" title</li>
+        <li>Terbaik dimasukkan ke Official map pool (daily challenge)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="alert alert-indigo mt-24">
+    <div class="alert-label">PERTUMBUHAN ORGANIK LOOP</div>
+    Creator membuat level → Share ke social media dengan thumbnail cantik → Viewer klik link → Main level → Tertarik main lebih → Buat level sendiri → Loop ulang. <strong>Target: 20% pemain mencoba level editor dalam 30 hari pertama mereka.</strong>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     10 — UI/UX REDESIGN
+     ====================================================== -->
+<section class="section" id="ux">
+  <div class="section-header">
+    <div class="section-num">10</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 10 — UI/UX REDESIGN</div>
+      <h2>Redesign Total 2026</h2>
+    </div>
+  </div>
+
+  <div class="alert alert-red">
+    <div class="alert-label">CRITICAL UX FAILURES TO FIX FIRST</div>
+    (1) Lobby overwhelm — terlalu banyak pilihan untuk pemain baru. (2) Tidak ada progressive disclosure — semua fitur visible sekaligus. (3) FTUE gagal — pemain baru tidak tahu harus apa. (4) Mobile controls bloated — joystick DAN dpad muncul bersamaan.
+  </div>
+
+  <div class="grid-2 mt-24">
+    <div class="card">
+      <h4 class="text-cyan mb-8">Navigation Redesign</h4>
+      <p><strong>Bottom Navigation Bar</strong> untuk mobile: 5 tab maximum — Play, Daily, Shop, Social, Profile. Tidak ada nested menus lebih dari 2 level dalam.</p>
+      <p><strong>Progressive Disclosure:</strong> Pemain baru hanya lihat Play + Daily. Social unlocks di LV 5, Shop setelah run pertama, Tournament di LV 20.</p>
+      <p><strong>Contextual tooltips</strong> dengan panah menunjuk fitur baru yang baru unlock.</p>
+    </div>
+    <div class="card">
+      <h4 class="text-cyan mb-8">HUD Redesign</h4>
+      <p>Sederhanakan dari 8 elemen → 4 elemen maksimum saat bermain: Sanity bar (besar, prominent), Score (minimal), Dash indicator (radial), Mini-compass (sudut).</p>
+      <p>Semua informasi sekunder (coins, level, diff) muncul hanya saat pause atau via swipe gesture. Prinsip: <strong>zero cognitive load saat bermain.</strong></p>
+    </div>
+  </div>
+
+  <h3 class="mt-24">Design System</h3>
+  <div class="grid-3 mt-16">
+    <div class="card">
+      <h4 class="text-amber mb-8">Typography</h4>
+      <p><strong>Display:</strong> "Fragment Mono" atau "Changa" — tegas, sci-fi, bukan generic Orbitron.</p>
+      <p><strong>UI:</strong> "DM Sans" atau "Figtree" — readable, modern, tidak generic.</p>
+      <p><strong>Numbers/Mono:</strong> "JetBrains Mono" — clean tech aesthetic untuk skor dan stats.</p>
+    </div>
+    <div class="card">
+      <h4 class="text-amber mb-8">Color System</h4>
+      <p><strong>Primary:</strong> #6366F1 (Indigo Electric) — brand color yang consistent.</p>
+      <p><strong>Danger:</strong> #EF4444 — sanity, death, threat.</p>
+      <p><strong>Success:</strong> #10B981 — collection, win, positive.</p>
+      <p><strong>Neutral:</strong> Slate scale (#0F172A → #F8FAFC).</p>
+      <p><strong>Accent:</strong> #F59E0B (Amber) — coins, premium.</p>
+    </div>
+    <div class="card">
+      <h4 class="text-amber mb-8">Animation Principles</h4>
+      <ul class="body-list">
+        <li>Easing: cubic-bezier(0.4, 0, 0.2, 1) untuk semua transisi</li>
+        <li>Duration: 150ms micro, 300ms standard, 600ms major</li>
+        <li>Entrance: scale+fade dari 0.95 → 1</li>
+        <li>Haptic feedback di mobile untuk setiap key action</li>
+        <li>Juice: screen shake, particle burst, color flash untuk reward moments</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="mt-24">Accessibility Requirements</h3>
+  <div class="grid-2 mt-16">
+    <div class="card">
+      <ul class="body-list">
+        <li>WCAG 2.1 AA compliance minimum</li>
+        <li>Color blind mode (Deuteranopia, Protanopia, Tritanopia)</li>
+        <li>High contrast mode untuk sanity visibility</li>
+        <li>Font size slider (80% - 130% scale)</li>
+        <li>Reduce motion mode (disable animations)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <ul class="body-list">
+        <li>Screen reader support untuk semua UI screens</li>
+        <li>Keyboard navigation untuk semua interactive elements</li>
+        <li>Touch targets minimum 44×44px (WCAG standard)</li>
+        <li>Alt text untuk semua visual game elements</li>
+        <li>Caption support untuk sound effects</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     11 — MOBILE FIRST
+     ====================================================== -->
+<section class="section" id="mobile">
+  <div class="section-header">
+    <div class="section-num">11</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 11 — MOBILE FIRST</div>
+      <h2>60 FPS di Android Mid-Range</h2>
+    </div>
+  </div>
+
+  <div class="callout callout-amber">
+    <strong>Fakta Market Indonesia:</strong> 78% pengguna internet Indonesia menggunakan smartphone. Mayoritas adalah Android mid-range (Redmi, Samsung A-series). Target perangkat: 2GB RAM, Snapdragon 662/Helio G85, layar 6.5". Tanpa optimasi spesifik untuk segmen ini, game tidak akan playable untuk mayoritas target audience.
+  </div>
+
+  <div class="grid-3 mt-24">
+    <div class="card">
+      <h4 class="text-green mb-8">Performance Mobile</h4>
+      <ul class="body-list">
+        <li>Turunkan particle pool dari 2500 ke 1000 untuk mobile</li>
+        <li>Disable CRT scanline effect di mobile (CPU intensive)</li>
+        <li>Target frame rate 60fps, turun ke 30fps jika thermal throttle</li>
+        <li>Asset quality tiers: High/Mid/Low otomatis berdasarkan device spec</li>
+        <li>WebGL untuk rendering menggantikan Canvas 2D</li>
+        <li>Off-screen canvas untuk static background</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="text-cyan mb-8">Touch Controls Redesign</h4>
+      <ul class="body-list">
+        <li>Pilih satu: Virtual Joystick ATAU D-Pad (tidak dua-duanya)</li>
+        <li>Swipe gesture: swipe directional untuk move (simpler)</li>
+        <li>Double-tap untuk Dash</li>
+        <li>Two-finger tap untuk Pause</li>
+        <li>Long-press untuk interact (box, portal)</li>
+        <li>Control scheme settings yang bisa diubah user</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="text-amber mb-8">PWA Strategy</h4>
+      <ul class="body-list">
+        <li>Service Worker untuk offline play</li>
+        <li>Add to Home Screen prompt setelah 3 sesi</li>
+        <li>Push notifications untuk daily challenge</li>
+        <li>Background sync untuk progress save</li>
+        <li>App-like splash screen</li>
+        <li>Cache-first strategy untuk game assets</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="mt-24">Gesture System Lengkap</h3>
+  <div class="table-wrap mt-16">
+    <table>
+      <thead><tr><th>Gesture</th><th>Aksi</th><th>Context</th></tr></thead>
+      <tbody>
+        <tr><td>Swipe Up/Down/Left/Right</td><td>Move player</td><td>Gameplay</td></tr>
+        <tr><td>Double Tap</td><td>Glitch Dash ke arah terakhir</td><td>Gameplay</td></tr>
+        <tr><td>Two-Finger Tap</td><td>Pause</td><td>Gameplay</td></tr>
+        <tr><td>Pinch In</td><td>Zoom out minimap (expanded view)</td><td>Gameplay</td></tr>
+        <tr><td>Long Press</td><td>Interact / inspect tile</td><td>Gameplay</td></tr>
+        <tr><td>Swipe Down from Top</td><td>Open quick stats panel</td><td>Gameplay</td></tr>
+        <tr><td>Pull to Refresh</td><td>Refresh daily quest / leaderboard</td><td>Menus</td></tr>
+        <tr><td>Swipe Right (Back)</td><td>Back navigation</td><td>Menus</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     12 — VISUAL DIRECTION
+     ====================================================== -->
+<section class="section" id="visual">
+  <div class="section-header">
+    <div class="section-num">12</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 12 — VISUAL DIRECTION</div>
+      <h2>5 Arah Visual</h2>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div style="height:60px;background:linear-gradient(135deg,#0a0a1a,#1a0a2e,#2d0a4e);border-radius:4px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:1.2rem;color:#a855f7;letter-spacing:3px;">CYBERPUNK</div>
+      <div class="stat-row"><span class="stat-key">Palette</span><span class="stat-val" style="color:#a855f7">#9333EA #22D3EE #F59E0B</span></div>
+      <div class="stat-row"><span class="stat-key">Font</span><span class="stat-val">Rajdhani + Space Grotesk</span></div>
+      <div class="stat-row"><span class="stat-key">Effects</span><span class="stat-val">Chromatic aberration, neon glow, glitch</span></div>
+      <div class="stat-row"><span class="stat-key">Cocok untuk</span><span class="stat-val text-green">Target audience 16-24</span></div>
+    </div>
+    <div class="card">
+      <div style="height:60px;background:linear-gradient(135deg,#051018,#0a2030,#0d4060);border-radius:4px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:1.2rem;color:#06b6d4;letter-spacing:3px;">SCI-FI</div>
+      <div class="stat-row"><span class="stat-key">Palette</span><span class="stat-val" style="color:#06b6d4">#06B6D4 #6366F1 #10B981</span></div>
+      <div class="stat-row"><span class="stat-key">Font</span><span class="stat-val">Exo 2 + DM Sans</span></div>
+      <div class="stat-row"><span class="stat-key">Effects</span><span class="stat-val">Hologram scan, grid lines, data streams</span></div>
+      <div class="stat-row"><span class="stat-key">Cocok untuk</span><span class="stat-val text-green">Broad appeal, all ages</span></div>
+    </div>
+    <div class="card">
+      <div style="height:60px;background:linear-gradient(135deg,#0d0d0d,#1a0a0a,#2d0505);border-radius:4px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:1.2rem;color:#ef4444;letter-spacing:3px;">MYSTERY</div>
+      <div class="stat-row"><span class="stat-key">Palette</span><span class="stat-val" style="color:#ef4444">#EF4444 #7C3AED #1C1917</span></div>
+      <div class="stat-row"><span class="stat-key">Font</span><span class="stat-val">Creepster + Inter</span></div>
+      <div class="stat-row"><span class="stat-key">Effects</span><span class="stat-val">Fog, vignette, flicker, distortion</span></div>
+      <div class="stat-row"><span class="stat-key">Cocok untuk</span><span class="stat-val text-amber">Horror enthusiast niche</span></div>
+    </div>
+    <div class="card">
+      <div style="height:60px;background:linear-gradient(135deg,#f8f9fa,#e9ecef,#dee2e6);border-radius:4px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:1.2rem;color:#212529;letter-spacing:3px;">MINIMALIST</div>
+      <div class="stat-row"><span class="stat-key">Palette</span><span class="stat-val" style="color:#212529">#212529 #6C757D #ADB5BD</span></div>
+      <div class="stat-row"><span class="stat-key">Font</span><span class="stat-val">Monument Extended + DM Serif</span></div>
+      <div class="stat-row"><span class="stat-key">Effects</span><span class="stat-val">Negative space, sharp shadows, crisp grid</span></div>
+      <div class="stat-row"><span class="stat-key">Cocok untuk</span><span class="stat-val text-amber">Premium, design-conscious player</span></div>
+    </div>
+    <div class="card" style="border-color:rgba(245,158,11,0.3);background:rgba(120,53,15,0.08);">
+      <div style="height:60px;background:linear-gradient(135deg,#0d0a08,#1c1008,#2d1a05);border-radius:4px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:1.2rem;color:#f59e0b;letter-spacing:3px;">PREMIUM AAA ★</div>
+      <div class="stat-row"><span class="stat-key">Palette</span><span class="stat-val" style="color:#f59e0b">#F59E0B #FBBF24 #78350F</span></div>
+      <div class="stat-row"><span class="stat-key">Font</span><span class="stat-val">Tungsten + Proxima Nova</span></div>
+      <div class="stat-row"><span class="stat-key">Effects</span><span class="stat-val">God rays, depth of field blur, metallic sheen</span></div>
+      <div class="stat-row"><span class="stat-key">Cocok untuk</span><span class="stat-val text-green">Semua — REKOMENDASI AKHIR</span></div>
+    </div>
+  </div>
+
+  <div class="callout callout-amber mt-24">
+    <strong>Rekomendasi Visual Direction:</strong> Hybrid antara <strong>Sci-Fi</strong> dan <strong>Premium AAA</strong>. Warna dominan indigo-void dengan aksen emas amber. Tile maze menggunakan PBR-like rendering yang simple (specular highlight pada dinding). Player sprite menggunakan vector-art bergaya modern, bukan pixel 12x15. Monster lebih stylized dan readable. Goal: terlihat seperti mini indie game premium, bukan HTML5 game template.
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     13 — MONETISASI
+     ====================================================== -->
+<section class="section" id="monetize">
+  <div class="section-header">
+    <div class="section-num">13</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 13 — MONETISASI</div>
+      <h2>Revenue Tanpa Pay-to-Win</h2>
+    </div>
+  </div>
+
+  <div class="grid-3 mb-24">
+    <div class="card card-indigo">
+      <h4 class="text-indigo mb-8">Battle Pass — Rp 29.000/bulan</h4>
+      <ul class="body-list">
+        <li>30 tier reward selama 30 hari</li>
+        <li>Free track: coins dan XP</li>
+        <li>Premium track: exclusive skins, trails, titles, lore</li>
+        <li>Zero gameplay advantage — pure cosmetic</li>
+        <li><strong>Target revenue: Rp 580M/bulan pada 20K subscribers</strong></li>
+      </ul>
+    </div>
+    <div class="card card-indigo">
+      <h4 class="text-indigo mb-8">Cosmetic Shop — Direct Buy</h4>
+      <ul class="body-list">
+        <li>Skin bundles dengan diskon (3 skin = -25%)</li>
+        <li>Limited time skins (available 7 hari, hilang)</li>
+        <li>Seasonal collection per event</li>
+        <li>Chips packages: Rp 15.000 = 10.000 chips</li>
+        <li><strong>ARPU target: Rp 45.000/bulan dari 8% paying users</strong></li>
+      </ul>
+    </div>
+    <div class="card card-indigo">
+      <h4 class="text-indigo mb-8">Supporter Pack — One-Time</h4>
+      <ul class="body-list">
+        <li>Rp 99.000: "Founder" badge permanent, 50.000 chips, exclusive skin</li>
+        <li>Rp 199.000: "Patron" border, unlock all Common skins, Discord role</li>
+        <li>Rp 499.000: "Architect" title, 1 guaranteed Legendary, dev access</li>
+        <li>Sold only during first 6 months launch window</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Revenue Projection (Conservative)</h3>
+  <div class="table-wrap mt-16">
+    <table>
+      <thead><tr><th>Bulan</th><th>MAU</th><th>Paying Users (5%)</th><th>ARPPU</th><th>Estimated Revenue</th></tr></thead>
+      <tbody>
+        <tr><td>Bulan 3</td><td>10.000</td><td>500</td><td>Rp 35.000</td><td class="cell-amber">Rp 17.500.000</td></tr>
+        <tr><td>Bulan 6</td><td>50.000</td><td>2.500</td><td>Rp 42.000</td><td class="cell-amber">Rp 105.000.000</td></tr>
+        <tr><td>Bulan 12</td><td>200.000</td><td>10.000</td><td>Rp 50.000</td><td class="cell-green">Rp 500.000.000</td></tr>
+        <tr><td>Tahun 2</td><td>800.000</td><td>40.000</td><td>Rp 55.000</td><td class="cell-green">Rp 2.200.000.000</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="alert alert-amber mt-24">
+    <div class="alert-label">⚠ RISIKO MONETISASI</div>
+    (1) Komunitas gaming sangat sensitif terhadap perceived P2W — harus selalu "cosmetic only" atau akan ada backlash. (2) Battle Pass menurun jika konten bulan ini mengecewakan pemain. (3) Chips packages perlu payment gateway Indonesia (GoPay, OVO, DANA, Alfamart) — bukan hanya Stripe/Visa. (4) Perlu izin penyelenggaraan transaksi elektronik di Indonesia (Kominfo).
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     14 — SEO
+     ====================================================== -->
+<section class="section" id="seo">
+  <div class="section-header">
+    <div class="section-num">14</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 14 — SEO STRATEGY</div>
+      <h2>100.000 Pengguna Organik</h2>
+    </div>
+  </div>
+
+  <div class="alert alert-red">
+    <div class="alert-label">REALITAS BRUTAL SEO</div>
+    Canvas game tidak bisa diindeks Google. Tidak ada teks, tidak ada link, tidak ada structured data. Saat ini Google hanya bisa mengindeks "Paradox Maze" sebagai nama halaman. SEO untuk game web membutuhkan arsitektur yang berbeda: landing page yang rich content, blog strategy, dan programmatic SEO untuk thousands of unique URLs.
+  </div>
+
+  <div class="grid-3 mt-24">
+    <div class="card">
+      <h4 class="text-cyan mb-8">Technical SEO</h4>
+      <ul class="body-list">
+        <li>Core Web Vitals: LCP &lt;2.5s, FID &lt;100ms, CLS &lt;0.1</li>
+        <li>Server-side rendering untuk landing page</li>
+        <li>Sitemap.xml dengan semua static pages</li>
+        <li>robots.txt yang tepat</li>
+        <li>Canonical URLs</li>
+        <li>Structured data: Game schema markup</li>
+        <li>Hreflang untuk EN dan ID</li>
+        <li>HTTPS + HTTP/2</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="text-amber mb-8">On-Page SEO</h4>
+      <ul class="body-list">
+        <li>Title: "ParadoxMaze — Free Maze Game Online | Play Now"</li>
+        <li>Meta desc: "Play ParadoxMaze, the free procedural maze game with horror elements, daily challenges, and global leaderboards. No download required."</li>
+        <li>H1: One per page, keyword-rich</li>
+        <li>Alt text: Semua gambar game screenshot</li>
+        <li>Breadcrumbs di semua pages</li>
+        <li>FAQ schema untuk common game questions</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="text-green mb-8">Content SEO</h4>
+      <ul class="body-list">
+        <li>Blog: "Top 10 Tips for ParadoxMaze" → Rank for longtail</li>
+        <li>Lore Database: Public webpage (indexed) untuk setiap lore</li>
+        <li>Patch Notes: Setiap update diindex sebagai fresh content</li>
+        <li>Creator Spotlight: Feature pembuat level komunitas</li>
+        <li>Daily Challenge Archive: Semua daily challenge tersimpan sebagai halaman publik</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="mt-24">Programmatic SEO — 1.000+ Halaman Terindeks</h3>
+  <div class="card mt-16">
+    <div class="grid-3">
+      <div>
+        <div class="stat-row"><span class="stat-key">Daily Challenge Pages</span><span class="stat-val">365 halaman/tahun</span></div>
+        <div class="stat-row"><span class="stat-key">Player Profile Pages</span><span class="stat-val">1 per registered player</span></div>
+        <div class="stat-row"><span class="stat-key">Skin Database Pages</span><span class="stat-val">1 per skin (30+)</span></div>
+      </div>
+      <div>
+        <div class="stat-row"><span class="stat-key">Level Pages (UGC)</span><span class="stat-val">1 per published level</span></div>
+        <div class="stat-row"><span class="stat-key">Leaderboard Pages</span><span class="stat-val">Daily/Weekly/Monthly/All-time</span></div>
+        <div class="stat-row"><span class="stat-key">Lore Pages</span><span class="stat-val">1 per lore entry (public)</span></div>
+      </div>
+      <div>
+        <div class="stat-row"><span class="stat-key">Tournament Results</span><span class="stat-val">Per tournament dengan stats</span></div>
+        <div class="stat-row"><span class="stat-key">Creator Portfolio</span><span class="stat-val">Public creator page</span></div>
+        <div class="stat-row"><span class="stat-key">Blog Posts</span><span class="stat-val">2-4 per bulan</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="mt-24">Target Keywords</h3>
+  <div class="table-wrap mt-16">
+    <table>
+      <thead><tr><th>Keyword</th><th>Volume/mo</th><th>Difficulty</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr><td>game maze online gratis</td><td>8.100</td><td class="cell-amber">Medium</td><td class="cell-green">HIGH</td></tr>
+        <tr><td>maze game browser</td><td>4.400</td><td class="cell-green">Low</td><td class="cell-green">HIGH</td></tr>
+        <tr><td>game puzzle maze indonesia</td><td>2.900</td><td class="cell-green">Low</td><td class="cell-green">HIGH</td></tr>
+        <tr><td>labyrinth game online</td><td>6.600</td><td class="cell-amber">Medium</td><td class="cell-amber">MEDIUM</td></tr>
+        <tr><td>horror maze game web</td><td>1.200</td><td class="cell-green">Very Low</td><td class="cell-green">HIGH</td></tr>
+        <tr><td>daily challenge maze game</td><td>720</td><td class="cell-green">Very Low</td><td class="cell-green">HIGH</td></tr>
+        <tr><td>paradox maze</td><td>Brand</td><td class="cell-green">Own it</td><td class="cell-green">CRITICAL</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     15 — GROWTH
+     ====================================================== -->
+<section class="section" id="growth">
+  <div class="section-header">
+    <div class="section-num">15</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 15 — GROWTH MARKETING</div>
+      <h2>0 → 1 Juta Pengguna</h2>
+    </div>
+  </div>
+
+  <div class="grid-2 mb-24">
+    <div class="card">
+      <h4 class="text-red mb-8">Phase 1: 0 → 1.000 Users</h4>
+      <p><strong>Waktu:</strong> Bulan 1-2. <strong>Strategy:</strong> Hand seeding. Post di Reddit r/WebGames, r/indiegaming, r/indiegames. Kirim ke game discovery sites: itch.io, GameJolt, Newgrounds. Post di komunitas gaming Indonesia: Kaskus, grup Facebook "Gamer Indonesia". Personal outreach ke micro-blogger game. <strong>KPI:</strong> 100 DAU akhir bulan 1.</p>
+    </div>
+    <div class="card">
+      <h4 class="text-amber mb-8">Phase 2: 1.000 → 10.000 Users</h4>
+      <p><strong>Waktu:</strong> Bulan 2-4. <strong>Strategy:</strong> Content seeding. Buat 5-10 TikTok/Reels yang show "satisfying maze completion" clips. Target streamer gaming Indonesia (subscriber 10K-100K) untuk first look. Launch Discord server dengan early access perks. Partner dengan 2-3 gaming blog Indonesia untuk review. <strong>KPI:</strong> 500 DAU, Discord 1K member.</p>
+    </div>
+    <div class="card">
+      <h4 class="text-green mb-8">Phase 3: 10.000 → 100.000 Users</h4>
+      <p><strong>Waktu:</strong> Bulan 4-8. <strong>Strategy:</strong> Community flywheel. First UGC level contest dengan prize (skin eksklusif). Weekly tournament dengan prize chips. Kolaborasi dengan YouTuber gaming Indonesia 100K+. Paid social di TikTok dan Instagram (targeting gamer Indonesia). Product Hunt launch. <strong>KPI:</strong> 5.000 DAU, 10.000 Discord member.</p>
+    </div>
+    <div class="card">
+      <h4 class="text-cyan mb-8">Phase 4: 100.000 → 1.000.000 Users</h4>
+      <p><strong>Waktu:</strong> Bulan 8-18. <strong>Strategy:</strong> Scale & brand. Kolaborasi dengan game publisher lokal. Press coverage di tech media Indonesia (Kumparan Tech, Tekno Kompas). Launch season event yang besar (Lebaran special maze, etc). Referral program: "Ajak 3 teman = dapat Epic skin". App store listing sebagai PWA. <strong>KPI:</strong> 50.000 DAU, strong brand recognition.</p>
+    </div>
+  </div>
+
+  <h3>Platform Strategy</h3>
+  <div class="table-wrap mt-16">
+    <table>
+      <thead><tr><th>Platform</th><th>Content Type</th><th>Posting Freq.</th><th>Goal</th><th>Expected ROI</th></tr></thead>
+      <tbody>
+        <tr><td class="cell-cyan">TikTok</td><td>15-60s gameplay clips, satisfying runs, funny deaths</td><td>3-5x/minggu</td><td>Top of funnel viral</td><td class="cell-green">HIGHEST</td></tr>
+        <tr><td class="cell-red">YouTube Shorts</td><td>Tutorials, daily challenge timelapse, lore reveals</td><td>2-3x/minggu</td><td>Tutorial + SEO</td><td class="cell-green">HIGH</td></tr>
+        <tr><td class="cell-indigo">Discord</td><td>Dev updates, events, community building</td><td>Daily</td><td>Retention + community</td><td class="cell-green">HIGHEST (long-term)</td></tr>
+        <tr><td class="cell-amber">Reddit</td><td>Long posts, AMAs, meme, patch notes</td><td>1-2x/minggu</td><td>Niche community</td><td class="cell-amber">MEDIUM</td></tr>
+        <tr><td>X (Twitter)</td><td>Dev logs, milestone announcements, hot takes</td><td>1-2x/hari</td><td>Developer brand</td><td class="cell-amber">MEDIUM</td></tr>
+        <tr><td class="cell-pink">Instagram</td><td>Skin showcases, art posts, short reels</td><td>3x/minggu</td><td>Visual discovery</td><td class="cell-amber">MEDIUM</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     16 — ANALYTICS
+     ====================================================== -->
+<section class="section" id="analytics">
+  <div class="section-header">
+    <div class="section-num">16</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 16 — DATA ANALYTICS</div>
+      <h2>Dashboard Metrik Ideal</h2>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <h4 class="text-green mb-8">Growth Metrics</h4>
+      <div class="stat-row"><span class="stat-key">DAU/MAU Ratio</span><span class="stat-val text-green">Target: >20%</span></div>
+      <div class="stat-row"><span class="stat-key">New Users/Day</span><span class="stat-val">Organic + Referral split</span></div>
+      <div class="stat-row"><span class="stat-key">Viral Coefficient</span><span class="stat-val text-green">Target: >1.0</span></div>
+      <div class="stat-row"><span class="stat-key">CAC</span><span class="stat-val">Cost per new registered user</span></div>
+      <div class="stat-row"><span class="stat-key">LTV/CAC Ratio</span><span class="stat-val text-green">Target: >3.0</span></div>
+    </div>
+    <div class="card">
+      <h4 class="text-cyan mb-8">Engagement Metrics</h4>
+      <div class="stat-row"><span class="stat-key">Avg Session Duration</span><span class="stat-val text-green">Target: >15 min</span></div>
+      <div class="stat-row"><span class="stat-key">Sessions/User/Day</span><span class="stat-val text-green">Target: >3</span></div>
+      <div class="stat-row"><span class="stat-key">Runs Completed/Session</span><span class="stat-val">Target: >4 runs</span></div>
+      <div class="stat-row"><span class="stat-key">Daily Quest Completion %</span><span class="stat-val text-green">Target: >60%</span></div>
+      <div class="stat-row"><span class="stat-key">Daily Challenge Participation</span><span class="stat-val text-green">Target: >30% DAU</span></div>
+    </div>
+    <div class="card">
+      <h4 class="text-amber mb-8">Revenue Metrics</h4>
+      <div class="stat-row"><span class="stat-key">Conversion to Paid</span><span class="stat-val text-green">Target: >5%</span></div>
+      <div class="stat-row"><span class="stat-key">ARPPU</span><span class="stat-val">Avg Revenue Per Paying User</span></div>
+      <div class="stat-row"><span class="stat-key">Battle Pass Renewal %</span><span class="stat-val text-green">Target: >45%</span></div>
+      <div class="stat-row"><span class="stat-key">Revenue/DAU</span><span class="stat-val">Daily revenue health check</span></div>
+      <div class="stat-row"><span class="stat-key">Refund Rate</span><span class="stat-val text-green">Target: &lt;2%</span></div>
+    </div>
+  </div>
+
+  <h3 class="mt-24">Funnel Tracking — Dari Landing ke Paying</h3>
+  <div class="card mt-16">
+    <div class="progress-row">
+      <div class="progress-label"><span>Visit Landing Page</span><span>100%</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:100%;background:var(--indigo)"></div></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-label"><span>Click Play / Load Game</span><span>Target: 65%</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:65%;background:var(--cyan)"></div></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-label"><span>Complete First Run</span><span>Target: 40%</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:40%;background:var(--green)"></div></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-label"><span>Register Account (D1)</span><span>Target: 20%</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:20%;background:var(--amber)"></div></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-label"><span>Return D7</span><span>Target: 12%</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:12%;background:#f97316"></div></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-label"><span>First Purchase (D30)</span><span>Target: 5%</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:5%;background:var(--red)"></div></div>
+    </div>
+  </div>
+
+  <div class="callout mt-16">
+    <strong>Tools Rekomendasi:</strong> Mixpanel (event tracking), Hotjar (heatmap + recording), Google Analytics 4 (traffic), Amplitude (product analytics), Sentry (error tracking), PostHog (feature flags + A/B testing), Grafana (infra monitoring).
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     17 — ARSITEKTUR TEKNIS
+     ====================================================== -->
+<section class="section" id="tech">
+  <div class="section-header">
+    <div class="section-num">17</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 17 — TEKNOLOGI & ARSITEKTUR</div>
+      <h2>Enterprise Stack untuk 1 Juta User</h2>
+    </div>
+  </div>
+
+  <h3>Tech Stack Overview</h3>
+  <div class="arch-layer mt-16">
+    <div class="arch-layer-name">CDN / Edge</div>
+    <div class="arch-nodes">
+      <span class="arch-node an-cdn">Cloudflare CDN</span>
+      <span class="arch-node an-cdn">Cloudflare R2 (assets)</span>
+      <span class="arch-node an-cdn">Cloudflare Images</span>
+      <span class="arch-node an-cdn">Edge Cache Rules</span>
+    </div>
+  </div>
+  <div class="arch-layer">
+    <div class="arch-layer-name">Frontend</div>
+    <div class="arch-nodes">
+      <span class="arch-node an-frontend">Next.js 14 (App Router)</span>
+      <span class="arch-node an-frontend">TypeScript</span>
+      <span class="arch-node an-frontend">React 18</span>
+      <span class="arch-node an-frontend">PixiJS 8 (WebGL Game)</span>
+      <span class="arch-node an-frontend">Tailwind CSS v4</span>
+      <span class="arch-node an-frontend">Framer Motion</span>
+      <span class="arch-node an-frontend">Zustand (state)</span>
+      <span class="arch-node an-frontend">PWA / Service Worker</span>
+    </div>
+  </div>
+  <div class="arch-layer">
+    <div class="arch-layer-name">Backend</div>
+    <div class="arch-nodes">
+      <span class="arch-node an-backend">NestJS</span>
+      <span class="arch-node an-backend">Node.js 20 LTS</span>
+      <span class="arch-node an-backend">REST + GraphQL</span>
+      <span class="arch-node an-backend">Socket.io (Realtime)</span>
+      <span class="arch-node an-backend">Bull Queue (Jobs)</span>
+      <span class="arch-node an-backend">JWT + OAuth 2.0</span>
+    </div>
+  </div>
+  <div class="arch-layer">
+    <div class="arch-layer-name">Data Layer</div>
+    <div class="arch-nodes">
+      <span class="arch-node an-data">PostgreSQL 16 (primary)</span>
+      <span class="arch-node an-data">Redis 7 (cache + sessions)</span>
+      <span class="arch-node an-data">Redis Pub/Sub (realtime events)</span>
+      <span class="arch-node an-data">TimescaleDB (analytics)</span>
+    </div>
+  </div>
+  <div class="arch-layer">
+    <div class="arch-layer-name">Infrastructure</div>
+    <div class="arch-nodes">
+      <span class="arch-node an-infra">Railway / Render (API)</span>
+      <span class="arch-node an-infra">Vercel (Frontend SSR)</span>
+      <span class="arch-node an-infra">Docker + Docker Compose</span>
+      <span class="arch-node an-infra">GitHub Actions (CI/CD)</span>
+      <span class="arch-node an-infra">Upstash Redis (serverless)</span>
+    </div>
+  </div>
+  <div class="arch-layer">
+    <div class="arch-layer-name">Security</div>
+    <div class="arch-nodes">
+      <span class="arch-node an-security">Helmet.js (HTTP headers)</span>
+      <span class="arch-node an-security">Rate Limiting (per IP + user)</span>
+      <span class="arch-node an-security">CORS policy strict</span>
+      <span class="arch-node an-security">Input validation (Zod)</span>
+      <span class="arch-node an-security">Server-side score validation</span>
+      <span class="arch-node an-security">Anti-cheat replay verification</span>
+    </div>
+  </div>
+
+  <h3 class="mt-24">Struktur Database</h3>
+  <div class="table-wrap mt-16">
+    <table>
+      <thead><tr><th>Table</th><th>Key Columns</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>users</code></td><td>id, username, email, password_hash, created_at, last_login</td><td>Auth & profile</td></tr>
+        <tr><td><code>player_stats</code></td><td>user_id, level, xp, coins, total_runs, best_score, prestige</td><td>Core progression</td></tr>
+        <tr><td><code>skin_inventory</code></td><td>user_id, skin_id, acquired_at, equipped</td><td>Cosmetic ownership</td></tr>
+        <tr><td><code>run_records</code></td><td>id, user_id, seed, score, duration, level, difficulty, timestamp</td><td>History + anti-cheat</td></tr>
+        <tr><td><code>daily_challenges</code></td><td>date, seed, difficulty, leaderboard_snapshot</td><td>Daily system</td></tr>
+        <tr><td><code>achievements</code></td><td>user_id, achievement_id, unlocked_at</td><td>Achievement tracking</td></tr>
+        <tr><td><code>leaderboards</code></td><td>user_id, score, date, type (daily/weekly/alltime), rank</td><td>Competition</td></tr>
+        <tr><td><code>custom_levels</code></td><td>id, creator_id, name, map_data, plays, rating, published_at</td><td>UGC</td></tr>
+        <tr><td><code>transactions</code></td><td>id, user_id, product_id, amount, currency, status, provider_ref</td><td>Monetisasi</td></tr>
+        <tr><td><code>guilds</code></td><td>id, name, owner_id, emblem, member_count, rank</td><td>Social</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="mt-24">API Design Principles</h3>
+  <div class="grid-2 mt-16">
+    <div class="card">
+      <h4 class="text-cyan mb-8">REST Endpoints</h4>
+      <code>GET  /api/v1/game/daily-challenge</code><br>
+      <code>POST /api/v1/game/submit-run</code><br>
+      <code>GET  /api/v1/leaderboard/daily</code><br>
+      <code>POST /api/v1/shop/purchase</code><br>
+      <code>GET  /api/v1/player/profile/:id</code><br>
+      <code>POST /api/v1/levels/publish</code>
+    </div>
+    <div class="card">
+      <h4 class="text-amber mb-8">Anti-Cheat Design</h4>
+      <ul class="body-list">
+        <li>Score submission harus disertai replay data (input sequence + timestamp)</li>
+        <li>Server re-runs maze dengan seed + input sequence untuk verify score</li>
+        <li>Score di atas threshold (99th percentile) auto-flagged untuk review</li>
+        <li>Rate limiting: max 1 run submission per 2 menit per user</li>
+        <li>Leaderboard suspicious entries diisolasi di "shadow leaderboard"</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="mt-24">Folder Structure (Frontend)</h3>
+  <div class="card" style="font-family:var(--font-mono);font-size:0.72rem;line-height:1.8;color:#64748b;">
+    <span style="color:var(--indigo)">paradoxmaze-web/</span><br>
+    ├── <span style="color:var(--cyan)">app/</span>              <span style="color:#334155">← Next.js App Router</span><br>
+    │   ├── <span style="color:var(--cyan)">(game)/play/</span>   <span style="color:#334155">← Game page</span><br>
+    │   ├── <span style="color:var(--cyan)">(game)/daily/</span>  <span style="color:#334155">← Daily challenge</span><br>
+    │   ├── <span style="color:var(--cyan)">levels/</span>        <span style="color:#334155">← UGC level browser</span><br>
+    │   ├── <span style="color:var(--cyan)">profile/[id]/</span>  <span style="color:#334155">← Public player profile</span><br>
+    │   └── <span style="color:var(--cyan)">api/</span>           <span style="color:#334155">← Next.js API routes (BFF)</span><br>
+    ├── <span style="color:var(--amber)">components/</span>      <span style="color:#334155">← Shared UI components</span><br>
+    │   ├── <span style="color:var(--amber)">game/</span>          <span style="color:#334155">← Canvas, HUD, Controls</span><br>
+    │   ├── <span style="color:var(--amber)">ui/</span>            <span style="color:#334155">← Design system atoms</span><br>
+    │   └── <span style="color:var(--amber)">social/</span>        <span style="color:#334155">← Leaderboard, friends</span><br>
+    ├── <span style="color:var(--green)">engine/</span>          <span style="color:#334155">← Game engine modules (TS)</span><br>
+    │   ├── <span style="color:var(--green)">maze/</span>          <span style="color:#334155">← Generator, A*, pathfinding</span><br>
+    │   ├── <span style="color:var(--green)">entities/</span>      <span style="color:#334155">← Player, Monster, Items</span><br>
+    │   └── <span style="color:var(--green)">systems/</span>       <span style="color:#334155">← Physics, particles, audio</span><br>
+    ├── <span style="color:#94a3b8">lib/</span>             <span style="color:#334155">← API clients, utils</span><br>
+    ├── <span style="color:#94a3b8">stores/</span>          <span style="color:#334155">← Zustand state management</span><br>
+    └── <span style="color:#94a3b8">public/</span>          <span style="color:#334155">← Static assets, PWA manifest</span>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     18 — PERFORMANCE
+     ====================================================== -->
+<section class="section" id="performance">
+  <div class="section-header">
+    <div class="section-num">18</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 18 — PERFORMANCE</div>
+      <h2>Lighthouse 95+ Target</h2>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="score-item s-green">
+      <div class="score-label">Lighthouse Score</div>
+      <div class="score-value s-green">95+</div>
+      <div class="score-desc">Target minimum untuk semua pages. Landing page dan game page dioptimasi terpisah.</div>
+    </div>
+    <div class="score-item s-green">
+      <div class="score-label">FCP Target</div>
+      <div class="score-value s-green">1.2s</div>
+      <div class="score-desc">First Contentful Paint. Dicapai via SSR + preload font.</div>
+    </div>
+    <div class="score-item s-green">
+      <div class="score-label">LCP Target</div>
+      <div class="score-value s-green">2.1s</div>
+      <div class="score-desc">Largest Contentful Paint. Hero image / text render cepat via CDN.</div>
+    </div>
+    <div class="score-item s-green">
+      <div class="score-label">CLS Target</div>
+      <div class="score-value s-green">&lt;0.05</div>
+      <div class="score-desc">Cumulative Layout Shift. Semua font dan images dengan explicit dimensions.</div>
+    </div>
+  </div>
+
+  <h3 class="mt-24">Strategi Optimasi</h3>
+  <div class="grid-3 mt-16">
+    <div class="card">
+      <h4 class="text-cyan mb-8">Asset Optimization</h4>
+      <ul class="body-list">
+        <li>Ganti pixel sprite dengan SVG vector sprites (lebih kecil)</li>
+        <li>WebP untuk semua image assets</li>
+        <li>Font subsetting (hanya karakter yang digunakan)</li>
+        <li>Self-host semua fonts (no Google Fonts dependency)</li>
+        <li>Critical CSS inline, non-critical deferred</li>
+        <li>Tree shaking untuk JS bundle</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="text-amber mb-8">Game Engine Optimization</h4>
+      <ul class="body-list">
+        <li>Migrasi Canvas 2D → PixiJS (WebGL)</li>
+        <li>A* pathfinding → Web Worker (off main thread)</li>
+        <li>Object pooling untuk semua game entities</li>
+        <li>Spatial hashing untuk collision detection</li>
+        <li>Adaptive FPS: 60fps → 30fps jika battery &lt;20%</li>
+        <li>Off-screen canvas pre-render static elements</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="text-green mb-8">Network Optimization</h4>
+      <ul class="body-list">
+        <li>HTTP/2 multiplexing via Cloudflare</li>
+        <li>Game chunk lazy loading (mechanics loaded on-demand)</li>
+        <li>Service Worker + stale-while-revalidate strategy</li>
+        <li>API response compression (Brotli)</li>
+        <li>WebSocket connection pooling untuk realtime</li>
+        <li>Pre-fetch daily challenge data on login</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     19 — ROADMAP
+     ====================================================== -->
+<section class="section" id="roadmap">
+  <div class="section-header">
+    <div class="section-num">19</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 19 — ROADMAP 12 BULAN</div>
+      <h2>MVP → Growth</h2>
+    </div>
+  </div>
+
+  <div class="timeline mt-16">
+    <div class="tl-item">
+      <div class="tl-phase">Bulan 1-2 — MVP</div>
+      <div class="tl-title">FOUNDATION</div>
+      <div class="tl-body">
+        <strong class="text-green">Deliverables:</strong> Rebuild dari single file ke Next.js + TypeScript. Migrasi Canvas 2D ke PixiJS. Backend NestJS dengan auth (Google OAuth + email). PostgreSQL database dengan schema dasar. Cloud save (progress tidak lagi di localStorage). Global leaderboard real. Daily Challenge dengan seed global.
+        <br><strong class="text-cyan">KPI:</strong> Game playable online dengan account, 500 registered users, Lighthouse 90+.
+        <br><strong class="text-red">Risiko:</strong> Refactor dari satu file besar bisa membutuhkan waktu 2-3x lebih lama dari estimasi.
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Bulan 3-4 — Alpha</div>
+      <div class="tl-title">GAMEPLAY DEPTH</div>
+      <div class="tl-body">
+        <strong class="text-green">Deliverables:</strong> Redesign core gameplay loop (Skill Tree Tier 1, Run Modifiers). Interactive tutorial level khusus. Victory screen dengan celebration animation. New visual direction (Premium Sci-Fi). Mobile UX redesign (pilih 1 control scheme). Basic social (friend system, friend leaderboard). Battle Pass v1.
+        <br><strong class="text-cyan">KPI:</strong> D1 retention 30%, 5.000 registered users, pertama kali ada revenue.
+        <br><strong class="text-red">Risiko:</strong> Pemain lama mungkin tidak suka perubahan gameplay yang signifikan.
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Bulan 5-6 — Beta</div>
+      <div class="tl-title">COMMUNITY FEATURES</div>
+      <div class="tl-body">
+        <strong class="text-green">Deliverables:</strong> Guild system. Weekly tournament. Level Editor v1 (beta). Daily quest revamp (3 tier). Achievement push notifications. Share-able score card image (og:image generated server-side). Affiliate/referral system. Payment integration (GoPay, OVO, Stripe).
+        <br><strong class="text-cyan">KPI:</strong> D7 retention 18%, 20.000 registered users, Rp 50M+ revenue bulanan.
+        <br><strong class="text-red">Risiko:</strong> Level editor membutuhkan moderation system agar konten tidak inappropriate.
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Bulan 7-8 — Launch</div>
+      <div class="tl-title">PUBLIC LAUNCH</div>
+      <div class="tl-body">
+        <strong class="text-green">Deliverables:</strong> Product Hunt launch. Press outreach ke media gaming Indonesia. First seasonal event (Kemerdekaan / Halloween). Prestige system. Skin customization (color picker tier). Guild vs Guild tournament. Discord bot integration. Mobile app (PWA) published to Play Store.
+        <br><strong class="text-cyan">KPI:</strong> 100.000 registered users, 10.000 DAU, Rp 150M+ revenue bulanan.
+        <br><strong class="text-red">Risiko:</strong> Server tidak mampu menampung spike traffic saat launch viral.
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Bulan 9-12 — Growth</div>
+      <div class="tl-title">SCALE & MONETIZE</div>
+      <div class="tl-body">
+        <strong class="text-green">Deliverables:</strong> Multiplayer co-op maze (2 player). Spectator mode untuk tournament. Level Editor dari beta ke stable + Community Hub. Content creator program (revenue sharing). Second seasonal event. Advanced analytics dashboard untuk dev. API untuk third-party integration. Auto-scaling infrastructure.
+        <br><strong class="text-cyan">KPI:</strong> 500.000 registered users, 50.000 DAU, Rp 500M+ revenue bulanan, profitability.
+        <br><strong class="text-red">Risiko:</strong> Multiplayer membutuhkan server infrastructure baru yang signifikan — WebSocket server, matchmaking, latency handling.
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     20 — INVESTOR MODE
+     ====================================================== -->
+<section class="section" id="investor">
+  <div class="section-header">
+    <div class="section-num">20</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">PHASE 20 — INVESTOR MODE</div>
+      <h2>100 Kritik, 50 Ancaman, 50 Peluang</h2>
+    </div>
+  </div>
+
+  <div class="alert alert-red">
+    <div class="alert-label">⚠ INVESTOR SKEPTIS — MODE AKTIF</div>
+    Saya adalah investor yang telah melihat 500+ pitch game studio. Saya akan mencari setiap alasan untuk TIDAK invest. Berikut adalah pertanyaan dan kritik terkeras yang akan saya ajukan.
+  </div>
+
+  <h3 class="mt-24">100 Kritik Keras (Sample 30 Terkeras)</h3>
+  <div style="columns:2;column-gap:16px;margin-top:12px;">
+    <div class="critic-item"><span class="critic-num">001</span><span>Web game maze sudah ada jutaan. Apa yang membuat ini berbeda dalam 10 detik pertama?</span></div>
+    <div class="critic-item"><span class="critic-num">002</span><span>Tidak ada satu pun paying user saat ini. Ini bukan bisnis, ini proyek pribadi.</span></div>
+    <div class="critic-item"><span class="critic-num">003</span><span>Single developer tidak bisa maintain backend, frontend, content, community, dan marketing secara bersamaan.</span></div>
+    <div class="critic-item"><span class="critic-num">004</span><span>Market gaming Indonesia didominasi mobile game gratis dengan budget marketing miliaran rupiah. Bagaimana bersaing?</span></div>
+    <div class="critic-item"><span class="critic-num">005</span><span>localStorage save bukan produk — itu prototipe. Ini menunjukkan pemahaman product yang belum matang.</span></div>
+    <div class="critic-item"><span class="critic-num">006</span><span>30 skin cosmetic tanpa payment gateway = shop window tanpa kasir. Buang-buang development time.</span></div>
+    <div class="critic-item"><span class="critic-num">007</span><span>Gameplay screenshot terlihat seperti HTML5 game dari 2010. Kenapa pemain mau pilih ini atas Roblox atau Among Us?</span></div>
+    <div class="critic-item"><span class="critic-num">008</span><span>Tidak ada traction data sama sekali. Tidak ada DAU, tidak ada session data, tidak ada testimonial. Ini adalah hypothesis, bukan product.</span></div>
+    <div class="critic-item"><span class="critic-num">009</span><span>Battle Pass model membutuhkan konten baru setiap bulan tanpa gagal. Satu developer tidak bisa sustain ini.</span></div>
+    <div class="critic-item"><span class="critic-num">010</span><span>Jika game ini dibuka oleh 10.000 user hari ini, infrastruktur akan crash karena tidak ada server backend.</span></div>
+    <div class="critic-item"><span class="critic-num">011</span><span>SEO score 1/10 berarti tidak ada pertumbuhan organik. Semua user harus datang dari paid acquisition — ROI negatif.</span></div>
+    <div class="critic-item"><span class="critic-num">012</span><span>Nama "ParadoxMaze" tidak memorable, tidak mudah diucapkan di semua bahasa, tidak memiliki .com domain yang bagus.</span></div>
+    <div class="critic-item"><span class="critic-num">013</span><span>Tidak ada bukti bahwa target user (16-28 tahun) mau memainkan maze game di browser di 2025.</span></div>
+    <div class="critic-item"><span class="critic-num">014</span><span>Gameplay addiction claims tanpa data playtime. Berapa rata-rata session duration saat ini? Tanpa ini, semua claim retention adalah spekulasi.</span></div>
+    <div class="critic-item"><span class="critic-num">015</span><span>Kode 3000 baris dalam satu file HTML adalah technical debt yang sangat besar. Refactor akan membutuhkan berbulan-bulan.</span></div>
+    <div class="critic-item"><span class="critic-num">016</span><span>Lore database yang elaborate tanpa player yang membacanya adalah wasted effort. Invest waktu di gameplay dulu.</span></div>
+    <div class="critic-item"><span class="critic-num">017</span><span>Multiplayer adalah must-have untuk web game growth modern — ini tidak ada dan membutuhkan arsitektur ulang total.</span></div>
+    <div class="critic-item"><span class="critic-num">018</span><span>Cipher/checksum dalam source code menunjukkan security through obscurity — bukan engineering approach yang benar.</span></div>
+    <div class="critic-item"><span class="critic-num">019</span><span>Visual quality tidak kompetitif. Tanpa art budget atau art team, visual tidak akan sampai ke level yang dibutuhkan untuk viral TikTok.</span></div>
+    <div class="critic-item"><span class="critic-num">020</span><span>Daily Challenge yang "sama untuk semua pemain" membutuhkan server global — saat ini tidak ada backend.</span></div>
+    <div class="critic-item"><span class="critic-num">021</span><span>UGC level editor membutuhkan moderation team. Siapa yang akan moderate konten user yang berpotensi inappropriate?</span></div>
+    <div class="critic-item"><span class="critic-num">022</span><span>Tournament dengan prize pool membutuhkan legal entity, prize distribution mechanism, dan mungkin izin perjudian di beberapa negara.</span></div>
+    <div class="critic-item"><span class="critic-num">023</span><span>Semua competitor yang lebih besar bisa clone konsep ini dalam 2 minggu dengan budget 100x lebih besar.</span></div>
+    <div class="critic-item"><span class="critic-num">024</span><span>Rencana "1 juta user" tanpa budget marketing, tanpa team, tanpa traction awal adalah magical thinking.</span></div>
+    <div class="critic-item"><span class="critic-num">025</span><span>Tidak ada moat. Tidak ada patent, tidak ada exclusive tech, tidak ada exclusive license, tidak ada network effect yang kuat.</span></div>
+    <div class="critic-item"><span class="critic-num">026</span><span>Payment gateway Indonesia (GoPay, OVO) membutuhkan business entity terdaftar, rekening bisnis, dan proses merchant onboarding 2-6 minggu.</span></div>
+    <div class="critic-item"><span class="critic-num">027</span><span>A/B testing, analytics, dan data-driven decisions tidak mungkin dilakukan tanpa backend — semua keputusan saat ini adalah intuisi.</span></div>
+    <div class="critic-item"><span class="critic-num">028</span><span>Masa depan browser gaming tidak jelas — Apple dan Mozilla membatasi PWA capabilities secara berbeda. Platform risk sangat tinggi.</span></div>
+    <div class="critic-item"><span class="critic-num">029</span><span>Target D30 retention 8% masih di bawah benchmark game mobile yang sudah established (8-15%). Target yang lebih realistis adalah 3-5% dari kondisi saat ini.</span></div>
+    <div class="critic-item"><span class="critic-num">030</span><span>Jika developer utama berhenti atau tidak bisa melanjutkan, seluruh project berhenti. Bus factor = 1 adalah bisnis risk tertinggi.</span></div>
+  </div>
+
+  <h3 class="mt-24">50 Ancaman Terbesar (Top 15)</h3>
+  <ul class="weakness-list">
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">EKSTERNAL</span><div><strong>Google algorithm update</strong> bisa menghilangkan semua organic traffic dari SEO overnight.</div></li>
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">EKSTERNAL</span><div><strong>Platform browser mengubah kebijakan</strong> terkait canvas, audio autoplay, atau localStorage — langsung break game.</div></li>
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">KOMPETITOR</span><div><strong>Viral competitor muncul</strong> (game maze sederhana dari developer lain) yang menjadi "Wordle of maze games" sebelum ParadoxMaze ready.</div></li>
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0">TEKNIS</span><div><strong>Security breach</strong> pada localStorage save — hacker mendistribusikan save editor yang menyebabkan leaderboard penuh cheat, merusak experience semua pemain.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">BISNIS</span><div><strong>Burn rate tinggi</strong> saat scaling: server cost, bandwidth, dan asset creation bisa melebihi revenue pada tahap awal.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">KOMUNITAS</span><div><strong>Review bombing</strong> atau viral negative review di Reddit/TikTok di awal launch bisa membunuh momentum sebelum sempat grow.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">REGULASI</span><div><strong>Kominfo blocking</strong> atau pembatasan akses game tertentu di Indonesia tanpa izin yang benar.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">TALENT</span><div><strong>Tidak bisa recruit</strong> developer dan desainer dengan budget yang tersedia — mempengaruhi semua roadmap.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1">TREND</span><div><strong>Web game declining</strong> sebagai kategori — pemain mobile semakin prefer native app experience.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">TEKNIS</span><div><strong>WebGL tidak supported</strong> pada beberapa browser atau dikonfigurasi dimatikan oleh IT admin di sekolah/kantor (target demographic).</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">BISNIS</span><div><strong>Payment chargeback</strong> yang tinggi jika cosmetic sistem dianggap tidak worth it — reputasi rusak di payment gateway.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">SOSIAL</span><div><strong>Toxic community</strong> di guild dan tournament yang tidak dimoderasi dengan baik — merusak brand image.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">TEKNIS</span><div><strong>DDoS attack</strong> pada server game yang tidak memiliki adequate protection — game down untuk semua pemain.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2">EKONOMI</span><div><strong>Inflasi dan daya beli turun</strong> di Indonesia — pemain tidak bersedia spend meski game bagus.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3">REPUTASI</span><div><strong>Copyright claim</strong> atas nama, visual, atau konsep yang mirip dengan existing IP tanpa sadar.</div></li>
+  </ul>
+
+  <h3 class="mt-24">50 Peluang Terbesar (Top 15)</h3>
+  <ul class="weakness-list">
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0 badge-p0" style="background:rgba(34,197,94,0.15);color:var(--green);border-color:rgba(34,197,94,0.3);">PELUANG</span><div><strong>Market gap yang nyata.</strong> Tidak ada satu pun maze game web berkualitas tinggi dengan progression dan social features yang bermakna di market Asia Tenggara saat ini. First-mover advantage sangat tersedia.</div></li>
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0 badge-p0" style="background:rgba(34,197,94,0.15);color:var(--green);border-color:rgba(34,197,94,0.3);">PELUANG</span><div><strong>Penetrasi internet Indonesia terus tumbuh</strong> — 220 juta pengguna internet, 80% mobile first. TAM yang massive untuk game web/mobile.</div></li>
+    <li class="weakness-item wi-p0"><span class="wi-badge badge-p0 badge-p0" style="background:rgba(34,197,94,0.15);color:var(--green);border-color:rgba(34,197,94,0.3);">PELUANG</span><div><strong>Daily Challenge + shared seed</strong> adalah formula yang terbukti viral (lihat Wordle) — belum ada yang mengaplikasikan ini ke maze genre dengan benar.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1" style="background:rgba(34,197,94,0.1);color:var(--green);border-color:rgba(34,197,94,0.2);">PELUANG</span><div><strong>Sekolah dan institusi pendidikan</strong> mencari game yang mengasah problem-solving dan logical thinking — partnership B2B yang mungkin (educational maze content).</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1" style="background:rgba(34,197,94,0.1);color:var(--green);border-color:rgba(34,197,94,0.2);">PELUANG</span><div><strong>Content creator gaming Indonesia growing.</strong> TikTok gaming creator 1M+ subscriber terus tumbuh — satu viral clip bisa membawa 100K+ pemain dalam satu hari.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1" style="background:rgba(34,197,94,0.1);color:var(--green);border-color:rgba(34,197,94,0.2);">PELUANG</span><div><strong>Multiplayer upgrade</strong> ke co-op maze game adalah differensiator kuat yang belum ada di market — dua pemain navigate maze bersama dengan shared sanity mechanic.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1" style="background:rgba(34,197,94,0.1);color:var(--green);border-color:rgba(34,197,94,0.2);">PELUANG</span><div><strong>Puzzle game renaissance.</strong> Post-Wordle, ada bukti pasar bahwa pemain casual bersedia memainkan puzzle game harian jika formatnya tepat.</div></li>
+    <li class="weakness-item wi-p1"><span class="wi-badge badge-p1" style="background:rgba(34,197,94,0.1);color:var(--green);border-color:rgba(34,197,94,0.2);">PELUANG</span><div><strong>White-label licensing</strong> — teknologi maze procedural generation bisa dilisensikan ke educational platform, event organizer, atau brand activation.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2" style="background:rgba(34,197,94,0.07);color:var(--green);border-color:rgba(34,197,94,0.15);">PELUANG</span><div><strong>PWA era di Android</strong> — Google aktif mempromosikan PWA di Play Store. ParadoxMaze bisa dilist sebagai "Trusted Web Activity" tanpa full native development.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2" style="background:rgba(34,197,94,0.07);color:var(--green);border-color:rgba(34,197,94,0.15);">PELUANG</span><div><strong>AI-generated maze themes</strong> — integrasi AI untuk generate custom maze themes, monster designs, atau lore berdasarkan input pemain. Low-cost content generation yang highly differentiated.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2" style="background:rgba(34,197,94,0.07);color:var(--green);border-color:rgba(34,197,94,0.15);">PELUANG</span><div><strong>Seasonal IP collaboration</strong> — kolaborasi dengan IP lokal Indonesia (komik, anime lokal, atau brand) untuk limited time event dengan themed maze.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2" style="background:rgba(34,197,94,0.07);color:var(--green);border-color:rgba(34,197,94,0.15);">PELUANG</span><div><strong>ESports ecosystem Indonesia</strong> yang sedang tumbuh — maze game tournament bisa menjadi bagian dari ESports calendar indie yang semakin populer.</div></li>
+    <li class="weakness-item wi-p2"><span class="wi-badge badge-p2" style="background:rgba(34,197,94,0.07);color:var(--green);border-color:rgba(34,197,94,0.15);">PELUANG</span><div><strong>Corporate team building market</strong> — maze co-op dapat dimonetisasi sebagai virtual team building activity untuk perusahaan (B2B SaaS model parallel).</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3" style="background:rgba(34,197,94,0.05);color:var(--green);border-color:rgba(34,197,94,0.1);">PELUANG</span><div><strong>Acquisition potential</strong> — jika berhasil membangun 500K+ engaged user base, game ini menjadi acquisition target yang menarik untuk konglomerat gaming Asia.</div></li>
+    <li class="weakness-item wi-p3"><span class="wi-badge badge-p3" style="background:rgba(34,197,94,0.05);color:var(--green);border-color:rgba(34,197,94,0.1);">PELUANG</span><div><strong>Streaming friendly gameplay</strong> — maze navigation dengan horror elements sangat cocok untuk content streaming (reaction content, speedrun attempts, challenge videos).</div></li>
+  </ul>
+
+  <h3 class="mt-24">Strategi Mitigasi Risiko</h3>
+  <div class="grid-2 mt-16">
+    <div class="card card-amber">
+      <h4 class="text-amber mb-8">Mitigasi Teknis</h4>
+      <ul class="body-list">
+        <li>Mulai dengan managed hosting (Railway/Render) bukan bare metal — automatic scaling</li>
+        <li>Backend behind Cloudflare dari hari pertama — DDoS protection gratis tier</li>
+        <li>Feature flags untuk semua fitur baru — rollback dalam 1 menit jika ada bug</li>
+        <li>Error monitoring dengan Sentry sejak hari pertama</li>
+        <li>Database backup otomatis harian dengan 30-day retention</li>
+        <li>Semantic versioning + changelog publik untuk every release</li>
+      </ul>
+    </div>
+    <div class="card card-amber">
+      <h4 class="text-amber mb-8">Mitigasi Bisnis</h4>
+      <ul class="body-list">
+        <li>Validate payment model DULU sebelum invest waktu di feature lain</li>
+        <li>Build MVP dengan minimum 2 paying users sebelum scale</li>
+        <li>Community building mulai dari hari 1, bukan setelah launch</li>
+        <li>Diversifikasi revenue (Battle Pass + direct + B2B) dari awal</li>
+        <li>Document semua codebase untuk reduce bus factor</li>
+        <li>Open source non-core components untuk community contribution</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ======================================================
+     FINAL RECOMMENDATION
+     ====================================================== -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-num">FIN</div>
+    <div class="section-title-wrap">
+      <div class="section-phase">FINAL RECOMMENDATION</div>
+      <h2>Verdict & Next Steps</h2>
+    </div>
+  </div>
+
+  <div class="alert alert-red mb-24">
+    <div class="alert-label">BRUTAL FINAL VERDICT</div>
+    ParadoxMaze saat ini adalah <strong>impressive technical demo yang belum menjadi produk</strong>. Ini bukan kutukan — ini adalah diagnosis yang tepat dan actionable. Banyak game besar dimulai dari kondisi ini. Yang membedakan adalah apakah founder mau menerima kenyataan dan melakukan perubahan fundamental, atau terus polish hal yang salah.
+  </div>
+
+  <h3>Priority Actions — 90 Hari Pertama</h3>
+  <div class="grid-4 mt-16">
+    <div class="card card-red">
+      <div style="font-family:var(--font-display);font-size:2rem;color:var(--red);margin-bottom:8px;">01</div>
+      <h4 class="mb-8">Backend First</h4>
+      <p style="font-size:0.82rem;color:#64748b;">Stop semua feature development. Build backend dengan auth + cloud save + global leaderboard. Tanpa ini, semua yang lain sia-sia.</p>
+    </div>
+    <div class="card card-red">
+      <div style="font-family:var(--font-display);font-size:2rem;color:var(--amber);margin-bottom:8px;">02</div>
+      <h4 class="mb-8">Gameplay Redesign</h4>
+      <p style="font-size:0.82rem;color:#64748b;">Playtest dengan 10 orang yang belum tahu game ini. Catat di mana mereka bingung, bosan, atau frustrated. Redesign berdasarkan data bukan asumsi.</p>
+    </div>
+    <div class="card card-red">
+      <div style="font-family:var(--font-display);font-size:2rem;color:var(--green);margin-bottom:8px;">03</div>
+      <h4 class="mb-8">Daily Challenge</h4>
+      <p style="font-size:0.82rem;color:#64748b;">Implement Daily Challenge dengan seed global. Ini satu-satunya feature yang bisa membuat pemain kembali setiap hari. Prioritas tertinggi setelah backend.</p>
+    </div>
+    <div class="card card-red">
+      <div style="font-family:var(--font-display);font-size:2rem;color:var(--cyan);margin-bottom:8px;">04</div>
+      <h4 class="mb-8">First Revenue</h4>
+      <p style="font-size:0.82rem;color:#64748b;">Integrate satu payment method (Stripe untuk global atau Dana untuk Indonesia). Sell Founder Pack. Validate bahwa ada orang yang MAU bayar sebelum build lebih jauh.</p>
+    </div>
+  </div>
+
+  <div class="callout callout-green mt-24">
+    <strong>Pesan Terakhir:</strong> Kamu sudah membuktikan bahwa kamu bisa menulis 3000+ baris kode yang berfungsi dengan sistem yang kompleks. Itu bukan hal mudah. Sekarang tantangannya adalah membangun <em>produk</em>, bukan hanya code. Produk yang diselesaikan adalah yang menyelesaikan masalah nyata, divalidasi oleh pengguna nyata, dan menghasilkan revenue nyata. Mulai dari satu langkah: get 10 real users, watch them play, build what they actually need. <strong>Itu adalah satu-satunya path yang real menuju 1 juta pengguna.</strong>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-brand">PARADOXMAZE BLUEPRINT</div>
+  <div class="footer-meta">STUDIO AUDIT v1.0 · 2025 · CONFIDENTIAL</div>
+</footer>
+
+<script>
+// Highlight active nav link on scroll
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const link = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { threshold: 0.2 });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
